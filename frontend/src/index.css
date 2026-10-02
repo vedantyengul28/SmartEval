@@ -1,0 +1,83 @@
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORTS — DO NOT DELETE THIS COMMENT */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
+
+/* CRITICAL: THE FOLLOWING TAILWIND IMPORTS MUST NEVER BE DELETED OR REORDERED — DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: 247 247 244;
+    --surface: 255 255 255;
+    --subtle: 242 242 237;
+    --line: 229 229 222;
+    --line-strong: 206 206 197;
+    --ink: 15 27 45;
+    --ink-soft: 58 70 88;
+    --ink-muted: 102 112 128;
+    --accent: 13 122 100;
+    --accent-hover: 9 99 81;
+    --accent-soft: 228 243 238;
+    --ai: 72 84 204;
+    --ai-soft: 237 239 252;
+    --success: 21 122 70;
+    --success-soft: 230 244 235;
+    --warning: 150 88 6;
+    --warning-soft: 252 243 222;
+    --danger: 190 46 46;
+    --danger-soft: 252 235 235;
+    --info: 34 94 170;
+    --info-soft: 231 240 251;
+  }
+  /* Dark theme placeholder — toggle by adding `dark` to <html>. */
+  .dark {
+    color-scheme: dark;
+    --canvas: 9 18 31;
+    --surface: 15 27 45;
+    --subtle: 24 40 61;
+    --line: 38 56 79;
+    --line-strong: 58 76 102;
+    --ink: 236 240 245;
+    --ink-soft: 196 205 218;
+    --ink-muted: 150 162 180;
+    --accent-soft: 14 52 46;
+    --ai-soft: 30 36 82;
+    --success-soft: 16 50 34;
+    --warning-soft: 56 40 10;
+    --danger-soft: 62 22 22;
+    --info-soft: 18 40 70;
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.18);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
