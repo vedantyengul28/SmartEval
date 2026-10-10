@@ -51,7 +51,11 @@ latency?: number)
     return structuredClone(await mock());
   }
   const response = await real();
-  return response.data;
+  const envelope = response.data;
+  if (envelope && typeof envelope === 'object' && 'data' in envelope) {
+    return envelope.data as T;
+  }
+  return envelope as T;
 }
 
 /** Simulated upload progress for demo mode. */

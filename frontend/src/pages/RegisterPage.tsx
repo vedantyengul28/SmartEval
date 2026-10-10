@@ -53,7 +53,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       const created = await register({ name: name.trim(), email, password, role });
-      toast.success('Account created', { description: 'You are signed in to the demo workspace.' });
+      toast.success('Account created', { description: 'You are now signed in to SmartEval.' });
       navigate(`/${created.role}/dashboard`, { replace: true });
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : 'Registration failed.' });

@@ -1,6 +1,39 @@
 |-- ai_services
 |-- backend
+    |-- .env
+    |-- .env.example
+    |-- .gitignore
+    |-- package-lock.json
+    |-- package.json
+    |-- src
+        |-- app.js
+        |-- config
+            |-- db.js
+            |-- env.js
+        |-- middleware
+            |-- auth.js
+            |-- error.js
+            |-- rateLimit.js
+            |-- validate.js
+        |-- migrations
+            |-- 001_init_schema.sql
+        |-- routes
+            |-- assessment.js
+            |-- auth.js
+            |-- dashboard.js
+            |-- result.js
+            |-- student.js
+            |-- submission.js
+        |-- scripts
+            |-- migrate.js
+            |-- reset.js
+            |-- seed.js
+        |-- server.js
+        |-- utils
+            |-- response.js
+    |-- uploads
 |-- frontend
+    |-- .env
     |-- .eslintrc.cjs
     |-- .gitignore
     |-- index.html
