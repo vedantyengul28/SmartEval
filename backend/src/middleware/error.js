@@ -17,9 +17,15 @@ export function errorHandler(err, _req, res, _next) {
     FORBIDDEN: 403,
     NOT_FOUND: 404,
     DUPLICATE: 409,
+    DUPLICATE_UPLOAD: 409,
     CONFLICT: 409,
     PAYLOAD_TOO_LARGE: 413,
+    // Uploaded answer-sheet file problems — the uploader can fix these.
+    PDF_CORRUPTED: 400,
+    PDF_PASSWORD_PROTECTED: 400,
+    INVALID_IMAGE: 400,
     RATE_LIMITED: 429,
+    AI_UNAVAILABLE: 503,
   };
   const status = statusMap[code] ?? (err.statusCode ?? 500);
   const safeMessage =

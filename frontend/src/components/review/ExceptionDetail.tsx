@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BanIcon, CircleCheckIcon, MaximizeIcon, MinimizeIcon, RotateCwIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ReviewException } from '../../types/operations';
 import type { Student } from '../../types/user';
@@ -150,6 +150,11 @@ export function ExceptionDetail({ item, students, onResolve }: ExceptionDetailPr
                     {item.type === 'Processing Failure' &&
                 <Button variant="primary" loading={busy === 'retry'} leftIcon={<RotateCwIcon className="h-4 w-4" />} onClick={() => void run('retry', 'AI evaluation re-queued', item.suggestedStudentId ?? undefined)}>
                         Retry evaluation
+                      </Button>
+                }
+                    {item.type === 'Question Mapping Failed' &&
+                <Button variant="primary" loading={busy === 'note'} onClick={() => void run('note', 'Noted — teacher to confirm question mapping')}>
+                        Note for teacher to confirm mapping
                       </Button>
                 }
                     <Button variant="secondary" loading={busy === 'rescan'} onClick={() => void run('rescan', 'Rescan requested from exam cell')}>

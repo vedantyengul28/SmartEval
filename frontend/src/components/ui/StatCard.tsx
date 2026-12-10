@@ -1,6 +1,5 @@
-import React from "react";
 import { Link } from "react-router-dom";
-import { TrendingUpIcon, BoxIcon } from "lucide-react";
+import { TrendingUpIcon, type LucideIcon } from "lucide-react";
 import { useCountUp } from "../../hooks/useCountUp";
 import { cn } from "../../utils/cn";
 interface StatCardProps {
@@ -10,7 +9,7 @@ interface StatCardProps {
   decimals?: number;
   trend?: string;
   trendTone?: 'positive' | 'attention' | 'neutral';
-  icon?: BoxIcon;
+  icon?: LucideIcon;
   href?: string;
   className?: string;
 }

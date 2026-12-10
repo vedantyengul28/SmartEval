@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EvaluationHeader } from '../../components/evaluation/EvaluationHeader';
 import { EvaluationPanel } from '../../components/evaluation/EvaluationPanel';
@@ -54,7 +54,7 @@ export function EvaluationWorkspacePage() {
           <StudentAnswerViewer submission={detail.submission} question={detail.question} evaluation={detail.evaluation} />
         </div>
         <div className={cn(mobilePane !== 'evaluation' && 'hidden lg:block')}>
-          <EvaluationPanel detail={detail} review={review} />
+          <EvaluationPanel detail={detail} review={review} onReload={() => void reload()} />
           {approvedAndNext &&
           <div className="mt-4 flex items-center justify-between rounded-xl border border-line bg-surface px-5 py-3 text-sm shadow-card">
               <span className="text-ink-soft">{detail.queue.total - 1} more in your queue</span>

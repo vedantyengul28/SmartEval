@@ -1,4 +1,3 @@
-import React from 'react';
 import { CircleAlertIcon, RotateCwIcon } from 'lucide-react';
 import { Button } from './Button';
 import { cn } from '../../utils/cn';

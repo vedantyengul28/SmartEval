@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { AssessmentDraft, QuestionDraft } from '../../../types/assessment';
 import { Field, Textarea } from '../../ui/Input';
 import { TagInput } from '../../ui/TagInput';

@@ -1,4 +1,4 @@
-import React, { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { XIcon } from 'lucide-react';
 import { cn } from '../../utils/cn';
 

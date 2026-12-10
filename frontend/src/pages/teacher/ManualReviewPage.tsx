@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeftIcon, CircleCheckIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { ExceptionDetail } from '../../components/review/ExceptionDetail';

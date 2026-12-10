@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import type { StudentAssessment } from '../../types/assessment';
 import { dueLabel, formatDate, formatMarks, toPercent } from '../../utils/format';

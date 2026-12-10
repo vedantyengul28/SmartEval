@@ -1,10 +1,9 @@
-import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AwardIcon, CalendarClockIcon, CheckCheckIcon, CircleCheckIcon, CircleDotIcon, CircleXIcon, ClockIcon, EyeIcon, HourglassIcon, InboxIcon, LoaderCircleIcon, PencilLineIcon, ScanSearchIcon, SendIcon, TriangleAlertIcon, BoxIcon } from "lucide-react";
+import { AwardIcon, CalendarClockIcon, CheckCheckIcon, CircleCheckIcon, CircleDotIcon, CircleXIcon, ClockIcon, EyeIcon, HourglassIcon, InboxIcon, LoaderCircleIcon, PencilLineIcon, ScanSearchIcon, SendIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
 import { Badge, BadgeTone } from "./Badge";
 const config: Record<string, {
   tone: BadgeTone;
-  icon: BoxIcon;
+  icon: LucideIcon;
   spin?: boolean;
 }> = {
   // Evaluation lifecycle

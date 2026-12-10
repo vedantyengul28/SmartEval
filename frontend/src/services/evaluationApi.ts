@@ -70,7 +70,34 @@ export const evaluationApi = {
     800
   ),
 
-  /** Ask the AI service to evaluate again (e.g. after a model answer change). */
+  /** Run the AI/ML service for this answer and return its advisory suggestion. */
   reEvaluate: (submissionId: string) =>
-  request<{queued: boolean;}>(() => ({ queued: true }), () => apiClient.post(`/evaluations/${submissionId}/re-evaluate`), 600)
+    request<{ suggestedMarks: number; model: string }>(
+      () => {
+        const existing = aiEvaluations[submissionId];
+        if (!existing) throw new Error('AI evaluation is unavailable in demo mode.');
+        return { suggestedMarks: existing.suggestedMarks, model: existing.model ?? 'demo' };
+      },
+      () => apiClient.post(`/evaluations/${submissionId}/re-evaluate`),
+      600
+    ),
+
+  /** Correct the OCR transcript of a handwritten answer. */
+  updateOcrText: (submissionId: string, ocrText: string) =>
+    request<{ ocrText: string }>(
+      () => {
+        const submission = submissions.find((s) => s.id === submissionId);
+        if (!submission) throw new Error('Submission not found.');
+        submission.ocrText = ocrText;
+        return { ocrText };
+      },
+      () => apiClient.patch(`/evaluations/${submissionId}/ocr-text`, { ocrText })
+    ),
+
+  /** Move one scanned page to a different question of the same assessment. */
+  remapPage: (submissionId: string, pageId: string, questionId: string) =>
+    request<{ pageId: string; questionId: string }>(
+      () => ({ pageId, questionId }),
+      () => apiClient.post(`/evaluations/${submissionId}/remap-page`, { pageId, questionId })
+    )
 };

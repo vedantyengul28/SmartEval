@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, WandSparklesIcon } from 'lucide-react';
@@ -41,11 +40,11 @@ export function CreateAssessmentPage() {
         </span>
         <h1 className="mt-4 font-serif text-2xl font-semibold text-ink">{wizard.created.title} is ready</h1>
         <p className="mt-2 text-sm text-ink-muted">
-          {wizard.created.questionCount} questions · {wizard.created.totalMarks} marks. Students can now submit answers; SmartEval will evaluate them as they arrive.
+          {wizard.created.questionCount} questions · {wizard.created.totalMarks} marks. It was automatically assigned to every student, so it now appears in their portals — you can remove individual students any time.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link to={`/teacher/assessments/${wizard.created.id}`} className={buttonStyles({ variant: 'primary' })}>
-            View assessment
+            Manage students
           </Link>
           <Button onClick={wizard.reset}>Create another</Button>
         </div>

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SendIcon } from 'lucide-react';
 import { buttonStyles } from '../../components/ui/Button';

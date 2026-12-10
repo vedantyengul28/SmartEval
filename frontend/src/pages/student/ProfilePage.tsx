@@ -1,4 +1,4 @@
-import React, { useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Avatar } from '../../components/ui/Avatar';
 import { Button } from '../../components/ui/Button';

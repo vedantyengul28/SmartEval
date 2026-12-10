@@ -1,4 +1,3 @@
-import React from 'react';
 import { PencilIcon } from 'lucide-react';
 import type { AssessmentDraft } from '../../../types/assessment';
 import { formatMarks } from '../../../utils/format';

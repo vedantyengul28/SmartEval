@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRightIcon, AwardIcon, CalendarClockIcon, ScanSearchIcon, UserCheckIcon } from 'lucide-react';
 import { EvaluationProgress } from '../../components/student/EvaluationProgress';
@@ -21,7 +21,7 @@ export function StudentDashboard() {
 
   const groups = useMemo(() => {
     const all = data ?? [];
-    const open = all.filter((a) => a.status === 'In Progress' || a.status === 'Upcoming').sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const open = all.filter((a) => a.status === 'In Progress' || a.status === 'Upcoming').sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''));
     return {
       next: open[0] ?? null,
       upcoming: open.slice(1),

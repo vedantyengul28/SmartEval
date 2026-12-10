@@ -1,4 +1,3 @@
-import React from 'react';
 
 const points = [
 { title: 'Real test execution', text: 'Code runs in an isolated Judge0 sandbox against visible and hidden test cases.' },

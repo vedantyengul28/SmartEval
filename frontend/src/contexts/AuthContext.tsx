@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi } from '../services/authApi';
 import { TOKEN_KEY } from '../services/apiClient';
 import type { LoginPayload, RegisterPayload, User } from '../types/user';
@@ -18,16 +18,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function readStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
-}
-
-function readStoredUser(): User | null {
-  const raw = localStorage.getItem(USER_KEY) ?? sessionStorage.getItem(USER_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as User;
-  } catch {
-    return null;
-  }
 }
 
 function clearStorage() {

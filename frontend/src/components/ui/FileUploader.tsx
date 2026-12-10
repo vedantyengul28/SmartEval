@@ -1,4 +1,4 @@
-import React, { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleCheckIcon, CircleXIcon, FileTextIcon, RotateCwIcon, UploadIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';

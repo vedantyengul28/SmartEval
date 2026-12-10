@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeftIcon, ArrowRightIcon, CalendarClockIcon, CircleCheckIcon, CloudIcon, CloudOffIcon, LoaderCircleIcon, SaveIcon, SendIcon } from 'lucide-react';

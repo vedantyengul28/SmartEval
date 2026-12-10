@@ -1,17 +1,26 @@
-import React from 'react';
-import { GraduationCapIcon, UserCheckIcon } from 'lucide-react';
+import { GraduationCapIcon, ScanSearchIcon, ShieldCheckIcon, UserCheckIcon } from 'lucide-react';
 import type { UserRole } from '../../types/user';
 import { cn } from '../../utils/cn';
 
-const roles: {value: UserRole;label: string;hint: string;icon: typeof UserCheckIcon;}[] = [
+const ALL_ROLES: {value: UserRole;label: string;hint: string;icon: typeof UserCheckIcon;}[] = [
 { value: 'teacher', label: 'Teacher', hint: 'Evaluate & approve', icon: UserCheckIcon },
-{ value: 'student', label: 'Student', hint: 'Submit & view results', icon: GraduationCapIcon }];
+{ value: 'student', label: 'Student', hint: 'Submit & view results', icon: GraduationCapIcon },
+{ value: 'staff', label: 'Non-Teaching Staff', hint: 'Upload & process sheets', icon: ScanSearchIcon },
+{ value: 'admin', label: 'Administrator', hint: 'Manage the platform', icon: ShieldCheckIcon }];
 
 
-export function RoleSelector({ value, onChange }: {value: UserRole;onChange: (role: UserRole) => void;}) {
+interface RoleSelectorProps {
+  value: UserRole;
+  onChange: (role: UserRole) => void;
+  /** Restrict the selectable roles (e.g. registration excludes `admin`). */
+  roles?: UserRole[];
+}
+
+export function RoleSelector({ value, onChange, roles }: RoleSelectorProps) {
+  const options = roles ? ALL_ROLES.filter((r) => roles.includes(r.value)) : ALL_ROLES;
   return (
     <div role="radiogroup" aria-label="Sign in as" className="grid grid-cols-2 gap-2">
-      {roles.map((role) => {
+      {options.map((role) => {
         const selected = role.value === value;
         return (
           <button

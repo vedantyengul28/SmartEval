@@ -82,6 +82,16 @@ export interface AssessmentFilters {
   sort?: AssessmentSort;
 }
 
+export interface EnrolledStudent {
+  id: string;
+  name: string;
+  rollNo: string;
+  email: string;
+  division: string;
+  program: string;
+  submitted: boolean;
+}
+
 export type StudentAssessmentStatus =
 'Upcoming' |
 'In Progress' |

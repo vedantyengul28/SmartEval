@@ -1,4 +1,3 @@
-import React from 'react';
 import { BulkShowcase } from '../components/landing/BulkShowcase';
 import { CallToAction } from '../components/landing/CallToAction';
 import { CollaborationSection } from '../components/landing/CollaborationSection';

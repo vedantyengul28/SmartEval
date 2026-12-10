@@ -1,0 +1,849 @@
+﻿
+> smarteval-backend@1.0.0 test
+> node --test
+
+TAP version 13
+# [db] 0 rows · 126ms · SELECT id FROM users WHERE email = $1
+# Subtest: the AI service reports the semantic model as available
+ok 1 - the AI service reports the semantic model as available
+  ---
+  duration_ms: 2973.7998
+  type: 'test'
+  ...
+# [db] 1 rows · 204ms · SELECT a.id, a.title, a.subject, a.description, a.duration_minutes, a.total
+# Subtest: teacher creates a graded question with rubric, then assigns a student
+ok 2 - teacher creates a graded question with rubric, then assigns a student
+  ---
+  duration_ms: 746.0591
+  type: 'test'
+  ...
+# Subtest: student submits a text answer
+ok 3 - student submits a text answer
+  ---
+  duration_ms: 400.0905
+  type: 'test'
+  ...
+# Subtest: re-evaluate returns a real AI suggestion and stores it
+ok 4 - re-evaluate returns a real AI suggestion and stores it
+  ---
+  duration_ms: 1420.8821
+  type: 'test'
+  ...
+# Subtest: the AI suggestion is visible but the teacher review is still empty
+ok 5 - the AI suggestion is visible but the teacher review is still empty
+  ---
+  duration_ms: 103.2807
+  type: 'test'
+  ...
+# Subtest: the student cannot see the AI suggestion before the teacher approves
+ok 6 - the student cannot see the AI suggestion before the teacher approves
+  ---
+  duration_ms: 70.0473
+  type: 'test'
+  ...
+# Subtest: the OCR endpoint transcribes a real scan (no simulation)
+ok 7 - the OCR endpoint transcribes a real scan (no simulation)
+  ---
+  duration_ms: 9339.7373
+  type: 'test'
+  ...
+# Subtest: teacher bulk-uploads a scan and the pipeline detects the roll number
+ok 8 - teacher bulk-uploads a scan and the pipeline detects the roll number
+  ---
+  duration_ms: 8631.4947
+  type: 'test'
+  ...
+# [db] 1 rows · 140ms · SELECT id, name, email, password_hash, role, title, department, is_approved, is_
+# [db] 8 rows · 52ms · SELECT a.id, a.title, a.subject, a.description, a.duration_minutes, a.total
+# Subtest: SQL fix: GET /api/assessments with status=All returns 200 (was 500)
+ok 9 - SQL fix: GET /api/assessments with status=All returns 200 (was 500)
+  ---
+  duration_ms: 881.2533
+  type: 'test'
+  ...
+# Subtest: GET /api/assessments with a real status value still filters correctly
+ok 10 - GET /api/assessments with a real status value still filters correctly
+  ---
+  duration_ms: 22.161
+  type: 'test'
+  ...
+# Subtest: SQL fix: GET /api/results with assessmentId=All returns 200 (was 500)
+ok 11 - SQL fix: GET /api/results with assessmentId=All returns 200 (was 500)
+  ---
+  duration_ms: 31.6017
+  type: 'test'
+  ...
+# Subtest: SQL fix: GET /api/students/me/submissions returns 200 for the signed-in student (was 500)
+ok 12 - SQL fix: GET /api/students/me/submissions returns 200 for the signed-in student (was 500)
+  ---
+  duration_ms: 26.6363
+  type: 'test'
+  ...
+# Subtest: route order fix: GET /api/students returns the teacher roster (200), not 403
+ok 13 - route order fix: GET /api/students returns the teacher roster (200), not 403
+  ---
+  duration_ms: 17.9399
+  type: 'test'
+  ...
+# Subtest: a student cannot read the teacher roster (403)
+ok 14 - a student cannot read the teacher roster (403)
+  ---
+  duration_ms: 8.5885
+  type: 'test'
+  ...
+# Subtest: a student cannot list all assessments (403)
+ok 15 - a student cannot list all assessments (403)
+  ---
+  duration_ms: 16.4468
+  type: 'test'
+  ...
+# Subtest: a student cannot read the evaluation queue (403)
+ok 16 - a student cannot read the evaluation queue (403)
+  ---
+  duration_ms: 15.1132
+  type: 'test'
+  ...
+# Subtest: an unauthenticated request is rejected (401)
+ok 17 - an unauthenticated request is rejected (401)
+  ---
+  duration_ms: 6.8018
+  type: 'test'
+  ...
+# Subtest: teacher evaluation queue + submission explorer load (200)
+ok 18 - teacher evaluation queue + submission explorer load (200)
+  ---
+  duration_ms: 48.5586
+  type: 'test'
+  ...
+# Subtest: teacher creates an assessment together with its question (201)
+ok 19 - teacher creates an assessment together with its question (201)
+  ---
+  duration_ms: 75.9761
+  type: 'test'
+  ...
+# Subtest: an assessment whose question marks do not add up is rejected (400)
+ok 20 - an assessment whose question marks do not add up is rejected (400)
+  ---
+  duration_ms: 12.3438
+  type: 'test'
+  ...
+# Subtest: teacher edits assessment metadata (200)
+ok 21 - teacher edits assessment metadata (200)
+  ---
+  duration_ms: 25.2389
+  type: 'test'
+  ...
+# Subtest: teacher adds a question and it shows up in the question bank (201)
+ok 22 - teacher adds a question and it shows up in the question bank (201)
+  ---
+  duration_ms: 56.0097
+  type: 'test'
+  ...
+# Subtest: teacher edits a question (200)
+ok 23 - teacher edits a question (200)
+  ---
+  duration_ms: 24.6007
+  type: 'test'
+  ...
+# Subtest: teacher deletes a question that has no answers (200)
+ok 24 - teacher deletes a question that has no answers (200)
+  ---
+  duration_ms: 33.2273
+  type: 'test'
+  ...
+# Subtest: a teacher cannot add a question to another teacher's assessment (404)
+ok 25 - a teacher cannot add a question to another teacher's assessment (404)
+  ---
+  duration_ms: 19.993
+  type: 'test'
+  ...
+# Subtest: teacher enrolls a student in the assessment (201) and sees the roster
+ok 26 - teacher enrolls a student in the assessment (201) and sees the roster
+  ---
+  duration_ms: 44.9359
+  type: 'test'
+  ...
+# Subtest: a student only sees question text — never model answers or rubrics
+ok 27 - a student only sees question text — never model answers or rubrics
+  ---
+  duration_ms: 16.8144
+  type: 'test'
+  ...
+# Subtest: teacher records a manual review without any AI evaluation (200)
+ok 28 - teacher records a manual review without any AI evaluation (200)
+  ---
+  duration_ms: 44.3593
+  type: 'test'
+  ...
+# Subtest: evaluation detail returns the manual review and NO fabricated AI result
+ok 29 - evaluation detail returns the manual review and NO fabricated AI result
+  ---
+  duration_ms: 36.012
+  type: 'test'
+  ...
+# Subtest: approving with marks above the question maximum is rejected (400)
+ok 30 - approving with marks above the question maximum is rejected (400)
+  ---
+  duration_ms: 15.4602
+  type: 'test'
+  ...
+# Subtest: approving without feedback is rejected (400)
+ok 31 - approving without feedback is rejected (400)
+  ---
+  duration_ms: 15.3483
+  type: 'test'
+  ...
+# Subtest: a student cannot approve results, not even their own (403)
+ok 32 - a student cannot approve results, not even their own (403)
+  ---
+  duration_ms: 13.855
+  type: 'test'
+  ...
+# Subtest: a teacher cannot approve another teacher's answer (404)
+ok 33 - a teacher cannot approve another teacher's answer (404)
+  ---
+  duration_ms: 18.6508
+  type: 'test'
+  ...
+# Subtest: publishing releases only teacher-approved submissions
+ok 34 - publishing releases only teacher-approved submissions
+  ---
+  duration_ms: 38.7111
+  type: 'test'
+  ...
+# Subtest: a published assessment cannot be archived (409)
+ok 35 - a published assessment cannot be archived (409)
+  ---
+  duration_ms: 20.9023
+  type: 'test'
+  ...
+# Subtest: a draft assessment cannot be published (409)
+ok 36 - a draft assessment cannot be published (409)
+  ---
+  duration_ms: 75.2896
+  type: 'test'
+  ...
+# Subtest: the student result list reflects the published result (student view)
+ok 37 - the student result list reflects the published result (student view)
+  ---
+  duration_ms: 21.2416
+  type: 'test'
+  ...
+# [db] 1 rows · 141ms · SELECT id, name, email, password_hash, role, title, department, is_approved, is_
+# Subtest: GET /api returns the API banner without auth
+ok 38 - GET /api returns the API banner without auth
+  ---
+  duration_ms: 1451.7424
+  type: 'test'
+  ...
+# Subtest: GET /api/health requires auth and reports the database is reachable
+ok 39 - GET /api/health requires auth and reports the database is reachable
+  ---
+  duration_ms: 24.6356
+  type: 'test'
+  ...
+# Subtest: GET /api/subjects and GET /api/assessments/subjects/list both work
+ok 40 - GET /api/subjects and GET /api/assessments/subjects/list both work
+  ---
+  duration_ms: 41.8295
+  type: 'test'
+  ...
+# Subtest: POST /api/auth/register rejects a duplicate email (409)
+ok 41 - POST /api/auth/register rejects a duplicate email (409)
+  ---
+  duration_ms: 10.6771
+  type: 'test'
+  ...
+# Subtest: POST /api/auth/login rejects a wrong password (400)
+ok 42 - POST /api/auth/login rejects a wrong password (400)
+  ---
+  duration_ms: 286.0989
+  type: 'test'
+  ...
+# Subtest: GET /api/auth/me restores the teacher session
+ok 43 - GET /api/auth/me restores the teacher session
+  ---
+  duration_ms: 110.3644
+  type: 'test'
+  ...
+# Subtest: GET /api/auth/me restores the student session with rollNo
+ok 44 - GET /api/auth/me restores the student session with rollNo
+  ---
+  duration_ms: 110.2339
+  type: 'test'
+  ...
+# Subtest: GET /api/auth/me rejects a garbage token (401)
+ok 45 - GET /api/auth/me rejects a garbage token (401)
+  ---
+  duration_ms: 62.8106
+  type: 'test'
+  ...
+# Subtest: POST /api/auth/forgot-password returns a generic message
+ok 46 - POST /api/auth/forgot-password returns a generic message
+  ---
+  duration_ms: 69.8253
+  type: 'test'
+  ...
+# Subtest: POST /api/auth/logout succeeds
+ok 47 - POST /api/auth/logout succeeds
+  ---
+  duration_ms: 49.8061
+  type: 'test'
+  ...
+# Subtest: notifications: list, mark one read, mark all read
+ok 48 - notifications: list, mark one read, mark all read
+  ---
+  duration_ms: 215.2676
+  type: 'test'
+  ...
+# Subtest: marking an unknown notification read is 404
+ok 49 - marking an unknown notification read is 404
+  ---
+  duration_ms: 46.545
+  type: 'test'
+  ...
+# Subtest: teacher dashboard stats / activity / activity-chart load
+ok 50 - teacher dashboard stats / activity / activity-chart load
+  ---
+  duration_ms: 185.6088
+  type: 'test'
+  ...
+# Subtest: a student cannot read the teacher dashboard (403)
+ok 51 - a student cannot read the teacher dashboard (403)
+  ---
+  duration_ms: 45.9074
+  type: 'test'
+  ...
+# Subtest: global search works for teachers
+ok 52 - global search works for teachers
+  ---
+  duration_ms: 67.8691
+  type: 'test'
+  ...
+# Subtest: global search works for students and returns [] for an empty query
+ok 53 - global search works for students and returns [] for an empty query
+  ---
+  duration_ms: 97.5756
+  type: 'test'
+  ...
+# Subtest: GET /api/students returns the roster for a teacher and 403 for a student
+ok 54 - GET /api/students returns the roster for a teacher and 403 for a student
+  ---
+  duration_ms: 91.0434
+  type: 'test'
+  ...
+# Subtest: GET /api/students/me returns the profile and 403 for a teacher
+ok 55 - GET /api/students/me returns the profile and 403 for a teacher
+  ---
+  duration_ms: 110.0333
+  type: 'test'
+  ...
+# Subtest: PATCH /api/students/me with an empty body is a safe no-op
+ok 56 - PATCH /api/students/me with an empty body is a safe no-op
+  ---
+  duration_ms: 84.1519
+  type: 'test'
+  ...
+# Subtest: PATCH /api/students/me/password rejects a wrong current password (400)
+ok 57 - PATCH /api/students/me/password rejects a wrong current password (400)
+  ---
+  duration_ms: 2193.6799
+  type: 'test'
+  ...
+# Subtest: GET /api/students/me/assessments + dashboard work; unknown assessment is 404
+ok 58 - GET /api/students/me/assessments + dashboard work; unknown assessment is 404
+  ---
+  duration_ms: 176.2446
+  type: 'test'
+  ...
+# Subtest: teacher creates the Active/1-question fixture assessment (201)
+ok 59 - teacher creates the Active/1-question fixture assessment (201)
+  ---
+  duration_ms: 323.3947
+  type: 'test'
+  ...
+# Subtest: teacher creates Draft and empty Active fixtures (201)
+ok 60 - teacher creates Draft and empty Active fixtures (201)
+  ---
+  duration_ms: 650.6205
+  type: 'test'
+  ...
+# Subtest: POST /api/assessments rejects inconsistent marks (400) and a student (403)
+ok 61 - POST /api/assessments rejects inconsistent marks (400) and a student (403)
+  ---
+  duration_ms: 157.2898
+  type: 'test'
+  ...
+# Subtest: GET /api/assessments filters and lists only the teacher own assessments
+ok 62 - GET /api/assessments filters and lists only the teacher own assessments
+  ---
+  duration_ms: 726.0467
+  type: 'test'
+  ...
+# Subtest: GET /api/assessments/:id enforces ownership and 404s unknown ids
+ok 63 - GET /api/assessments/:id enforces ownership and 404s unknown ids
+  ---
+  duration_ms: 261.8188
+  type: 'test'
+  ...
+# Subtest: PUT /api/assessments/:id updates metadata and rejects non-owners (404)
+ok 64 - PUT /api/assessments/:id updates metadata and rejects non-owners (404)
+  ---
+  duration_ms: 937.4645
+  type: 'test'
+  ...
+# Subtest: enrollment: enroll, list, and remove a student
+ok 65 - enrollment: enroll, list, and remove a student
+  ---
+  duration_ms: 678.6524
+  type: 'test'
+  ...
+# [db] 1 rows · 52ms · SELECT id, email, name, role, title, department, is_approved, is_active FROM use
+# Subtest: enrollment validates input and ownership
+ok 66 - enrollment validates input and ownership
+  ---
+  duration_ms: 390.5281
+  type: 'test'
+  ...
+# Subtest: teacher question bank lists, reads, creates, edits and deletes
+ok 67 - teacher question bank lists, reads, creates, edits and deletes
+  ---
+  duration_ms: 749.1105
+  type: 'test'
+  ...
+# Subtest: questions: student forbidden, unknown 404, ownership enforced, rubric validated
+ok 68 - questions: student forbidden, unknown 404, ownership enforced, rubric validated
+  ---
+  duration_ms: 152.89
+  type: 'test'
+  ...
+# Subtest: a student cannot use the teacher submission explorer (403)
+ok 69 - a student cannot use the teacher submission explorer (403)
+  ---
+  duration_ms: 17.9753
+  type: 'test'
+  ...
+# Subtest: draft: saving requires enrollment (403) then works for an enrolled student
+ok 70 - draft: saving requires enrollment (403) then works for an enrolled student
+  ---
+  duration_ms: 44.0019
+  type: 'test'
+  ...
+# Subtest: GET draft returns the saved answer for the student
+ok 71 - GET draft returns the saved answer for the student
+  ---
+  duration_ms: 18.2227
+  type: 'test'
+  ...
+# Subtest: submitting a Draft assessment is rejected (409)
+ok 72 - submitting a Draft assessment is rejected (409)
+  ---
+  duration_ms: 15.8025
+  type: 'test'
+  ...
+# Subtest: submitting to an assessment you are not enrolled in is rejected (403)
+ok 73 - submitting to an assessment you are not enrolled in is rejected (403)
+  ---
+  duration_ms: 27.8524
+  type: 'test'
+  ...
+# Subtest: file upload: rejects bad types / missing files and stages a PDF
+ok 74 - file upload: rejects bad types / missing files and stages a PDF
+  ---
+  duration_ms: 55.8648
+  type: 'test'
+  ...
+# [db] 1 rows · 85ms · SELECT id FROM submissions WHERE assessment_id = $1 AND student_id = $2 ORDER BY
+# Subtest: student submits the Active assessment (201) and a second attempt is 409
+ok 75 - student submits the Active assessment (201) and a second attempt is 409
+  ---
+  duration_ms: 186.021
+  type: 'test'
+  ...
+# Subtest: GET /api/submissions/:id/status returns the submission timeline
+ok 76 - GET /api/submissions/:id/status returns the submission timeline
+  ---
+  duration_ms: 27.597
+  type: 'test'
+  ...
+# Subtest: teacher submission explorer lists answers and returns one detail
+ok 77 - teacher submission explorer lists answers and returns one detail
+  ---
+  duration_ms: 73.3606
+  type: 'test'
+  ...
+# Subtest: evaluation queue, detail, list and role guard
+ok 78 - evaluation queue, detail, list and role guard
+  ---
+  duration_ms: 99.7762
+  type: 'test'
+  ...
+# Subtest: re-evaluate stores a real AI suggestion (or reports AI_UNAVAILABLE) and 404s unknown answers
+ok 79 - re-evaluate stores a real AI suggestion (or reports AI_UNAVAILABLE) and 404s unknown answers
+  ---
+  duration_ms: 12381.0723
+  type: 'test'
+  ...
+# Subtest: approve: validation (400), student forbidden (403), unknown 404
+ok 80 - approve: validation (400), student forbidden (403), unknown 404
+  ---
+  duration_ms: 73.067
+  type: 'test'
+  ...
+# Subtest: teacher approves the answer; submission becomes Approved with a real review
+ok 81 - teacher approves the answer; submission becomes Approved with a real review
+  ---
+  duration_ms: 82.6751
+  type: 'test'
+  ...
+# Subtest: teacher results: list, filter by assessment, and 403 for students
+ok 82 - teacher results: list, filter by assessment, and 403 for students
+  ---
+  duration_ms: 54.0489
+  type: 'test'
+  ...
+# Subtest: once the teacher has approved it, the student sees the mark (status Approved)
+ok 83 - once the teacher has approved it, the student sees the mark (status Approved)
+  ---
+  duration_ms: 30.861
+  type: 'test'
+  ...
+# Subtest: publishing releases the approved submission and is idempotent-safe
+ok 84 - publishing releases the approved submission and is idempotent-safe
+  ---
+  duration_ms: 64.8763
+  type: 'test'
+  ...
+# Subtest: after publication the student sees the result with the teacher mark
+ok 85 - after publication the student sees the result with the teacher mark
+  ---
+  duration_ms: 77.5831
+  type: 'test'
+  ...
+# Subtest: publication rules: draft cannot publish (409), published cannot archive (409)
+ok 86 - publication rules: draft cannot publish (409), published cannot archive (409)
+  ---
+  duration_ms: 45.42
+  type: 'test'
+  ...
+# Subtest: publish / archive reject non-owners (404)
+ok 87 - publish / archive reject non-owners (404)
+  ---
+  duration_ms: 24.8861
+  type: 'test'
+  ...
+# Subtest: a question that already has student answers cannot be deleted (409)
+ok 88 - a question that already has student answers cannot be deleted (409)
+  ---
+  duration_ms: 15.8588
+  type: 'test'
+  ...
+# [db] 1 rows · 60ms · DELETE FROM assessments WHERE id = $1
+# [db] 0 rows · 118ms · SELECT id FROM users WHERE email = $1
+# Subtest: registering with role=teacher persists a TEACHER (the reported bug)
+ok 89 - registering with role=teacher persists a TEACHER (the reported bug)
+  ---
+  duration_ms: 1157.2255
+  type: 'test'
+  ...
+# Subtest: the freshly registered teacher restores a teacher session via GET /api/auth/me
+ok 90 - the freshly registered teacher restores a teacher session via GET /api/auth/me
+  ---
+  duration_ms: 19.0293
+  type: 'test'
+  ...
+# Subtest: registering with role=admin is rejected (400) and no account is created
+ok 91 - registering with role=admin is rejected (400) and no account is created
+  ---
+  duration_ms: 20.7636
+  type: 'test'
+  ...
+# Subtest: registering as a student still creates a student profile (regression guard)
+ok 92 - registering as a student still creates a student profile (regression guard)
+  ---
+  duration_ms: 1548.793
+  type: 'test'
+  ...
+# Subtest: logging in with a role that does not match the account is rejected (400)
+ok 93 - logging in with a role that does not match the account is rejected (400)
+  ---
+  duration_ms: 51.6565
+  type: 'test'
+  ...
+# [db] 1 rows · 67ms · SELECT (SELECT COALESCE(AVG(t.pct), 0) FROM ( SELECT COALES
+# Subtest: GET /api/analytics returns real teacher-scoped analytics (200)
+ok 94 - GET /api/analytics returns real teacher-scoped analytics (200)
+  ---
+  duration_ms: 170.1007
+  type: 'test'
+  ...
+# Subtest: a student cannot read teacher analytics (403)
+ok 95 - a student cannot read teacher analytics (403)
+  ---
+  duration_ms: 58.1053
+  type: 'test'
+  ...
+# Subtest: GET /api/bulk-jobs returns an empty history for a new teacher (200)
+ok 96 - GET /api/bulk-jobs returns an empty history for a new teacher (200)
+  ---
+  duration_ms: 90.8524
+  type: 'test'
+  ...
+# Subtest: GET /api/bulk-jobs/current returns 404 before any upload
+ok 97 - GET /api/bulk-jobs/current returns 404 before any upload
+  ---
+  duration_ms: 81.3359
+  type: 'test'
+  ...
+# Subtest: a student cannot access the bulk processing routes (403)
+ok 98 - a student cannot access the bulk processing routes (403)
+  ---
+  duration_ms: 68.2045
+  type: 'test'
+  ...
+# Subtest: POST /api/bulk-jobs stores an uploaded PDF and opens a job (201)
+ok 99 - POST /api/bulk-jobs stores an uploaded PDF and opens a job (201)
+  ---
+  duration_ms: 353.2678
+  type: 'test'
+  ...
+# Subtest: POST /api/bulk-jobs rejects an unsupported file type (400)
+ok 100 - POST /api/bulk-jobs rejects an unsupported file type (400)
+  ---
+  duration_ms: 96.2402
+  type: 'test'
+  ...
+# Subtest: GET /api/bulk-jobs/exceptions returns an (empty) manual-review queue (200)
+ok 101 - GET /api/bulk-jobs/exceptions returns an (empty) manual-review queue (200)
+  ---
+  duration_ms: 79.5333
+  type: 'test'
+  ...
+# [db] 0 rows · 235ms · SELECT id FROM users WHERE email = $1
+# [db] 1 rows · 182ms · SELECT a.id, a.title, a.subject, a.description, a.duration_minutes, a.total
+# Subtest: a staff account registers with the staff role and restores its session
+ok 102 - a staff account registers with the staff role and restores its session
+  ---
+  duration_ms: 5876.9133
+  type: 'test'
+  ...
+# Subtest: staff see the bulk-processing dashboard metrics (200)
+ok 103 - staff see the bulk-processing dashboard metrics (200)
+  ---
+  duration_ms: 148.2672
+  type: 'test'
+  ...
+# Subtest: staff can list examinations to upload against (200)
+ok 104 - staff can list examinations to upload against (200)
+  ---
+  duration_ms: 99.5836
+  type: 'test'
+  ...
+# Subtest: staff can read the class roster (200)
+ok 105 - staff can read the class roster (200)
+  ---
+  duration_ms: 95.6295
+  type: 'test'
+  ...
+# Subtest: staff upload a class answer-sheet PDF against an examination (201)
+ok 106 - staff upload a class answer-sheet PDF against an examination (201)
+  ---
+  duration_ms: 296.13
+  type: 'test'
+  ...
+# Subtest: the staff upload appears in the upload history
+ok 107 - the staff upload appears in the upload history
+  ---
+  duration_ms: 115.4015
+  type: 'test'
+  ...
+# Subtest: staff can open the job detail with its files and pages
+ok 108 - staff can open the job detail with its files and pages
+  ---
+  duration_ms: 110.1488
+  type: 'test'
+  ...
+# Subtest: staff upload of an unsupported file type is rejected (400)
+ok 109 - staff upload of an unsupported file type is rejected (400)
+  ---
+  duration_ms: 115.0052
+  type: 'test'
+  ...
+# Subtest: staff can read the manual-exception queue (200)
+ok 110 - staff can read the manual-exception queue (200)
+  ---
+  duration_ms: 152.8142
+  type: 'test'
+  ...
+# Subtest: staff are blocked from teacher-only routes (403)
+ok 111 - staff are blocked from teacher-only routes (403)
+  ---
+  duration_ms: 346.8223
+  type: 'test'
+  ...
+# Subtest: staff are blocked from the admin routes (403)
+ok 112 - staff are blocked from the admin routes (403)
+  ---
+  duration_ms: 137.2483
+  type: 'test'
+  ...
+# Subtest: a student cannot reach the bulk-processing module (403)
+ok 113 - a student cannot reach the bulk-processing module (403)
+  ---
+  duration_ms: 104.3954
+  type: 'test'
+  ...
+# Subtest: studentQuestionView strips every teacher-only field
+ok 114 - studentQuestionView strips every teacher-only field
+  ---
+  duration_ms: 2.3659
+  type: 'test'
+  ...
+# Subtest: teacherQuestionView keeps the model answer, rubric and hidden tests
+ok 115 - teacherQuestionView keeps the model answer, rubric and hidden tests
+  ---
+  duration_ms: 0.6682
+  type: 'test'
+  ...
+# Subtest: rubricMarksError flags a rubric that does not add up to the question total
+ok 116 - rubricMarksError flags a rubric that does not add up to the question total
+  ---
+  duration_ms: 0.8047
+  type: 'test'
+  ...
+# Subtest: mapAnswerRow keeps AI marks separate from teacher marks and derives status
+ok 117 - mapAnswerRow keeps AI marks separate from teacher marks and derives status
+  ---
+  duration_ms: 1.3502
+  type: 'test'
+  ...
+# Subtest: assessment.create rejects a payload without a title
+ok 118 - assessment.create rejects a payload without a title
+  ---
+  duration_ms: 13.6567
+  type: 'test'
+  ...
+# Subtest: assessment.create accepts the create-wizard payload
+ok 119 - assessment.create accepts the create-wizard payload
+  ---
+  duration_ms: 1.725
+  type: 'test'
+  ...
+# Subtest: question.create requires a valid assessment id
+ok 120 - question.create requires a valid assessment id
+  ---
+  duration_ms: 1.1833
+  type: 'test'
+  ...
+# Subtest: review.approve requires feedback from the teacher
+ok 121 - review.approve requires feedback from the teacher
+  ---
+  duration_ms: 0.6154
+  type: 'test'
+  ...
+# Subtest: extractRollCandidates keeps roll-shaped tokens and drops short numbers
+ok 122 - extractRollCandidates keeps roll-shaped tokens and drops short numbers
+  ---
+  duration_ms: 1.3567
+  type: 'test'
+  ...
+# Subtest: groupPages attaches roll-less pages to the student they follow
+ok 123 - groupPages attaches roll-less pages to the student they follow
+  ---
+  duration_ms: 1.6837
+  type: 'test'
+  ...
+# Subtest: groupPages does not flag a roll repeated on consecutive pages
+ok 124 - groupPages does not flag a roll repeated on consecutive pages
+  ---
+  duration_ms: 0.4894
+  type: 'test'
+  ...
+# Subtest: groupPages flags a roll that resumes after another student
+ok 125 - groupPages flags a roll that resumes after another student
+  ---
+  duration_ms: 0.3716
+  type: 'test'
+  ...
+# [db] 0 rows · 276ms · SELECT id FROM users WHERE email = $1
+# Subtest: teacher creates an assessment with one question (201)
+ok 126 - teacher creates an assessment with one question (201)
+  ---
+  duration_ms: 5939.6754
+  type: 'test'
+  ...
+# Subtest: a new assessment is auto-assigned to every student
+ok 127 - a new assessment is auto-assigned to every student
+  ---
+  duration_ms: 220.8711
+  type: 'test'
+  ...
+# Subtest: teacher can remove student B from the assessment (200)
+ok 128 - teacher can remove student B from the assessment (200)
+  ---
+  duration_ms: 107.333
+  type: 'test'
+  ...
+# Subtest: student A now sees the assigned assessment
+ok 129 - student A now sees the assigned assessment
+  ---
+  duration_ms: 173.0947
+  type: 'test'
+  ...
+# Subtest: student B still cannot see the assessment
+ok 130 - student B still cannot see the assessment
+  ---
+  duration_ms: 138.4726
+  type: 'test'
+  ...
+# Subtest: student A can open the assessment, student B is refused
+ok 131 - student A can open the assessment, student B is refused
+  ---
+  duration_ms: 174.5518
+  type: 'test'
+  ...
+# Subtest: student A submits answers (201)
+ok 132 - student A submits answers (201)
+  ---
+  duration_ms: 272.1537
+  type: 'test'
+  ...
+# Subtest: the teacher can see the new submission
+ok 133 - the teacher can see the new submission
+  ---
+  duration_ms: 197.2601
+  type: 'test'
+  ...
+# Subtest: before review the student result stays hidden
+ok 134 - before review the student result stays hidden
+  ---
+  duration_ms: 150.3707
+  type: 'test'
+  ...
+# Subtest: teacher approves the answer and then publishes results
+ok 135 - teacher approves the answer and then publishes results
+  ---
+  duration_ms: 434.0343
+  type: 'test'
+  ...
+# Subtest: student A now sees the published result with a score
+ok 136 - student A now sees the published result with a score
+  ---
+  duration_ms: 197.9475
+  type: 'test'
+  ...
+# Subtest: student B cannot access student A result (not assigned)
+ok 137 - student B cannot access student A result (not assigned)
+  ---
+  duration_ms: 148.9793
+  type: 'test'
+  ...
+1..137
+# tests 137
+# suites 0
+# pass 137
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25791.3236

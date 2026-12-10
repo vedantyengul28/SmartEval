@@ -27,7 +27,8 @@ export function greetingFor(date: Date = new Date()): string {
   return 'Good evening';
 }
 
-export function dueLabel(iso: string): string {
+export function dueLabel(iso: string | null | undefined): string {
+  if (!iso) return 'No deadline';
   const days = Math.ceil((parseISO(iso).getTime() - Date.now()) / 86_400_000);
   if (days < 0) return `Closed ${formatDate(iso)}`;
   if (days === 0) return 'Due today';

@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
 export type BadgeTone = 'neutral' | 'accent' | 'ai' | 'success' | 'warning' | 'danger' | 'info' | 'navy';

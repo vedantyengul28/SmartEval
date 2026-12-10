@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileTextIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { ProcessingTimeline } from '../../components/bulk/ProcessingTimeline';
@@ -16,17 +16,32 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { bulkStages } from '../../data/operationsData';
 import { useAsync } from '../../hooks/useAsync';
 import { useCountUp } from '../../hooks/useCountUp';
-import { assessmentApi } from '../../services/assessmentApi';
 import { bulkProcessingApi } from '../../services/bulkProcessingApi';
 import { formatDate, timeAgo } from '../../utils/format';
 
 export function BulkProcessingPage() {
   const { job, loading, error, reload, paused, setPaused, done, startFromUpload } = useBulkJob();
-  const { data: assessments } = useAsync(() => assessmentApi.list());
-  const { data: history } = useAsync(() => bulkProcessingApi.history());
-  const [assessmentTitle, setAssessmentTitle] = useState('DBMS Internal Assessment');
-  const percent = job ? Math.round(job.processedPages / job.totalPages * 100) : 0;
+  const { data: assessments } = useAsync(() => bulkProcessingApi.assessments());
+  const { data: history, reload: reloadHistory } = useAsync(() => bulkProcessingApi.history());
+  const [assessmentId, setAssessmentId] = useState('');
+  const percent = job && job.totalPages > 0 ? Math.round(job.processedPages / job.totalPages * 100) : 0;
   const animatedPercent = useCountUp(percent, 0.25);
+
+  useEffect(() => {
+    if (assessments?.length && !assessmentId) setAssessmentId(assessments[0].id);
+  }, [assessments, assessmentId]);
+
+  // Tie the upload to the selected examination so the job is scoped correctly;
+  // without an examination the backend would store the job unattached.
+  const uploadWithAssessment = useCallback(
+    (file: File, onProgress: (percent: number) => void) => {
+      if (!assessmentId) return Promise.reject(new Error('Select an examination before uploading.'));
+      return bulkProcessingApi.upload(file, onProgress, assessmentId);
+    },
+    [assessmentId]
+  );
+
+  const selectedAssessment = assessments?.find((a) => a.id === assessmentId);
 
   if (loading) return <LoadingState variant="workspace" label="Loading bulk processing" />;
   if (error || !job) return <ErrorState message={error ?? 'No processing job found.'} onRetry={() => void reload()} />;
@@ -46,9 +61,10 @@ export function BulkProcessingPage() {
         <Panel title="Upload Class Answer Sheets" description="One PDF per question or per assessment.">
           <div className="space-y-4">
             <Field label="Assessment" htmlFor="bulk-assessment">
-              <Select id="bulk-assessment" value={assessmentTitle} onChange={(e) => setAssessmentTitle(e.target.value)}>
-                {assessments?.filter((a) => a.status !== 'Draft').map((a) =>
-                <option key={a.id} value={a.title}>
+              <Select id="bulk-assessment" value={assessmentId} onChange={(e) => setAssessmentId(e.target.value)}>
+                <option value="">Select an examination…</option>
+                {assessments?.map((a) =>
+                  <option key={a.id} value={a.id}>
                     {a.title}
                   </option>
                 )}
@@ -58,8 +74,11 @@ export function BulkProcessingPage() {
               title="Drop the class PDF here"
               accept={['pdf']}
               maxSizeMB={200}
-              uploadFn={bulkProcessingApi.upload}
-              onUploaded={(file) => void startFromUpload(file, assessmentTitle)} />
+              uploadFn={uploadWithAssessment}
+              onUploaded={(file) => {
+                void startFromUpload(file, selectedAssessment?.title ?? '');
+                void reloadHistory();
+              }} />
             
           </div>
         </Panel>

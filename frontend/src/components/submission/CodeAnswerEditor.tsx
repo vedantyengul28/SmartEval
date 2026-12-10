@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { CircleCheckIcon, CircleXIcon, EyeOffIcon, InfoIcon, PlayIcon } from 'lucide-react';
 import { toast } from 'sonner';

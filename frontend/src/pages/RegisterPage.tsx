@@ -1,4 +1,4 @@
-import React, { useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { LockIcon, MailIcon, UserIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { Field, Input } from '../components/ui/Input';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthLayout } from '../layouts/AuthLayout';
 import type { UserRole } from '../types/user';
+import { SELF_SERVICE_ROLES } from '../types/user';
 import { cn } from '../utils/cn';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,7 +69,7 @@ export function RegisterPage() {
       <p className="mt-1.5 text-sm text-ink-muted">Teachers evaluate and approve. Students submit and view results.</p>
 
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
-        <RoleSelector value={role} onChange={setRole} />
+        <RoleSelector value={role} onChange={setRole} roles={SELF_SERVICE_ROLES} />
         {errors.form &&
         <p role="alert" className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-[13px] font-medium text-danger">
             {errors.form}

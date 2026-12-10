@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApprovalPreview } from '../components/auth/ApprovalPreview';
 import { Logo } from '../components/ui/Logo';

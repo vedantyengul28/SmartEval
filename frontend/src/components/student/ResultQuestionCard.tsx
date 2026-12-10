@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRightIcon, CheckIcon, ScanSearchIcon, UserCheckIcon } from 'lucide-react';
 import type { QuestionResult } from '../../types/evaluation';
 import { cn } from '../../utils/cn';

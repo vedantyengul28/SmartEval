@@ -1,4 +1,4 @@
-import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { LoaderCircleIcon } from 'lucide-react';
 import { cn } from '../../utils/cn';
 

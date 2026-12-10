@@ -1,4 +1,3 @@
-import React from 'react';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { formatMarks } from '../../utils/format';

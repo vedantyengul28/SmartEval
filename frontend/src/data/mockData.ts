@@ -26,7 +26,7 @@ export const SCAN_IMAGES = {
 
 /* ------------------------------------------------------------------ users */
 
-export const demoUsers: Record<'teacher' | 'student', User> = {
+export const demoUsers: Record<'teacher' | 'student' | 'staff' | 'admin', User> = {
   teacher: {
     id: 't1',
     name: 'Dr.P.P.Patil',
@@ -45,6 +45,24 @@ export const demoUsers: Record<'teacher' | 'student', User> = {
     rollNo: '220105',
     program: 'B.E. Computer Engineering',
     division: 'TE-A'
+  },
+  staff: {
+    id: 'stf1',
+    name: 'Sunil Kadam',
+    email: 'sunil.kadam@smarteval.edu',
+    role: 'staff',
+    initials: 'SK',
+    title: 'Examination Staff',
+    department: 'Examination Cell'
+  },
+  admin: {
+    id: 'ad1',
+    name: 'System Administrator',
+    email: 'admin@smarteval.edu',
+    role: 'admin',
+    initials: 'SA',
+    title: 'Administrator',
+    department: 'IT Services'
   }
 };
 

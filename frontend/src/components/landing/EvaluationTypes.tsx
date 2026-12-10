@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckIcon, CircleCheckIcon, CircleXIcon } from 'lucide-react';
 import { LANDING_SCAN_URL, evaluationTypes, type EvaluationTypeId } from '../../data/landingContent';

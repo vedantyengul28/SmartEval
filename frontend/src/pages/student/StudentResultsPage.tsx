@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { AwardIcon, ChevronRightIcon, HourglassIcon, UserCheckIcon } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';

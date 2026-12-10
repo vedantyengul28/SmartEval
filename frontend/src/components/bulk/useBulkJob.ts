@@ -2,70 +2,62 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAsync } from '../../hooks/useAsync';
 import { bulkProcessingApi } from '../../services/bulkProcessingApi';
-import type { BulkJob, BulkStudentGroup } from '../../types/operations';
+import type { BulkJob } from '../../types/operations';
 
-const TICK_MS = 380;
-const GROUPING_AT = 45;
-
-function finalize(groups: BulkStudentGroup[]): BulkStudentGroup[] {
-  return groups.map((g, i) => g.status === 'Processing' ? { ...g, status: 'Completed', evaluation: `${7 + i % 3} / 10` } : g);
-}
+/** How often the dashboard re-reads the job while it is still processing. */
+const POLL_MS = 3000;
 
 /**
- * Drives the bulk-processing dashboard. In demo mode progress is simulated
- * locally; with a real backend this would poll GET /bulk-jobs/:id instead.
+ * Drives the bulk-processing dashboard straight from the backend.
+ *
+ * While a job is still running the hook polls GET /bulk-jobs/current so the
+ * page counters, identified students, manual-review count and grouping table
+ * always reflect the real server state. Nothing is simulated or invented: when
+ * the backend has not finished, the UI simply shows the latest real progress.
  */
 export function useBulkJob() {
   const { data: initial, loading, error, reload } = useAsync(() => bulkProcessingApi.currentJob());
   const [job, setJob] = useState<BulkJob | null>(null);
   const [paused, setPaused] = useState(false);
-  const template = useRef<BulkStudentGroup[]>([]);
+  const announced = useRef<string | null>(null);
 
   useEffect(() => {
-    if (initial) {
-      template.current = initial.groups;
-      setJob(initial);
-    }
+    if (initial) setJob(initial);
   }, [initial]);
 
-  const done = !!job && job.processedPages >= job.totalPages;
+  const jobId = job?.id;
+  const done = !!job && job.totalPages > 0 && job.processedPages >= job.totalPages;
+
+  // Poll the real job while it is still being processed. Pausing only stops the
+  // live refresh (the server keeps working); resuming re-reads immediately.
+  useEffect(() => {
+    if (!jobId || paused || done) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const fresh = await bulkProcessingApi.currentJob();
+        if (fresh.id === jobId) setJob(fresh);
+      } catch {
+        // Transient network/DB hiccup — keep the last known state and retry.
+      }
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [jobId, paused, done]);
 
   useEffect(() => {
-    if (!job || paused || done) return;
-    const timer = window.setTimeout(() => {
-      setJob((j) => {
-        if (!j) return j;
-        const processed = Math.min(j.totalPages, j.processedPages + 1);
-        const pct = processed / j.totalPages * 100;
-        let groups = j.groups;
-        if (!groups.length && pct >= GROUPING_AT) {
-          groups = template.current.map((g) => g.status === 'Completed' ? { ...g, status: 'Processing' as const, evaluation: 'Scoring…' } : g);
-        }
-        if (processed === j.totalPages) groups = finalize(groups);
-        return {
-          ...j,
-          processedPages: processed,
-          studentsIdentified: Math.max(j.studentsIdentified, Math.min(29, Math.round(processed * 0.29))),
-          needsReview: Math.max(j.needsReview, processed > 60 ? 3 : processed > 30 ? 2 : processed > 8 ? 1 : 0),
-          failedPages: Math.max(j.failedPages, processed > 40 ? 1 : 0),
-          groups
-        };
+    if (done && job && announced.current !== job.id) {
+      announced.current = job.id;
+      toast.success('Bulk processing completed', {
+        description: `${job.fileName} · ${job.studentsIdentified} students ready for review`,
       });
-    }, TICK_MS);
-    return () => window.clearTimeout(timer);
-  }, [job, paused, done]);
-
-  useEffect(() => {
-    if (done && job) toast.success('Bulk processing completed', { description: `${job.fileName} · ${job.studentsIdentified} students ready for review` });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done]);
+    }
+  }, [done, job]);
 
   const startFromUpload = useCallback(async (file: File, assessmentTitle: string) => {
     try {
       const created = await bulkProcessingApi.startJob(file.name, file.size, assessmentTitle);
       setPaused(false);
       setJob(created);
-      toast.message('Processing started', { description: `${created.totalPages} pages queued for extraction and OCR.` });
+      toast.message('Processing started', { description: 'Pages are queued for extraction and OCR.' });
     } catch (err) {
       toast.error('Could not start processing', { description: err instanceof Error ? err.message : undefined });
     }

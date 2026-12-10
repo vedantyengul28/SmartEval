@@ -1,4 +1,4 @@
-import React, { cloneElement, useId, useRef, useState, type ReactElement } from 'react';
+import { cloneElement, useId, useRef, useState, type ReactElement } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 

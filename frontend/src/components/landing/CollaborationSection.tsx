@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRightIcon, ScanSearchIcon, UserCheckIcon } from 'lucide-react';
 
 const aiDoes = ['Suggests marks per rubric criterion', 'Flags matched and missing concepts', 'Drafts feedback for the student', 'Reports its own confidence'];

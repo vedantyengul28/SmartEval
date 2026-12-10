@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
@@ -10,6 +9,14 @@ import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AssessmentSubmissionPage } from './pages/student/AssessmentSubmissionPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminSubjectsPage } from './pages/admin/AdminSubjectsPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { StaffDashboardPage } from './pages/staff/StaffDashboardPage';
+import { StaffExceptionsPage } from './pages/staff/StaffExceptionsPage';
+import { StaffHistoryPage } from './pages/staff/StaffHistoryPage';
+import { StaffJobDetailPage } from './pages/staff/StaffJobDetailPage';
+import { StaffUploadPage } from './pages/staff/StaffUploadPage';
 import { FeedbackPage } from './pages/student/FeedbackPage';
 import { MyAssessmentsPage } from './pages/student/MyAssessmentsPage';
 import { ProfilePage } from './pages/student/ProfilePage';
@@ -76,6 +83,26 @@ export function App() {
                 <Route path="results/:id" element={<StudentResultDetailPage />} />
                 <Route path="feedback" element={<FeedbackPage />} />
                 <Route path="profile" element={<ProfilePage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute role="staff" />}>
+              <Route path="/staff" element={<AppLayout />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<StaffDashboardPage />} />
+                <Route path="upload" element={<StaffUploadPage />} />
+                <Route path="history" element={<StaffHistoryPage />} />
+                <Route path="jobs/:id" element={<StaffJobDetailPage />} />
+                <Route path="exceptions" element={<StaffExceptionsPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute role="admin" />}>
+              <Route path="/admin" element={<AppLayout />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboardPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="subjects" element={<AdminSubjectsPage />} />
               </Route>
             </Route>
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { CodeIcon, PenLineIcon, TypeIcon } from 'lucide-react';
 import type { QuestionType } from '../../types/assessment';
 import { questionTypeLabel } from '../../utils/format';

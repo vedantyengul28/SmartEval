@@ -1,4 +1,3 @@
-import React from 'react';
 import type { RubricScore } from '../../types/evaluation';
 import { formatMarks } from '../../utils/format';
 

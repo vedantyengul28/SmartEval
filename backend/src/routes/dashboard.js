@@ -150,6 +150,171 @@ router.get('/dashboard/teacher/activity-chart', requireRole('teacher'), async (_
   }
 });
 
+/* ---------- TEACHER ANALYTICS ---------- */
+
+/** GET /api/analytics — real, teacher-scoped analytics (no fabricated rows) */
+router.get('/analytics', requireRole('teacher'), async (req, res, next) => {
+  try {
+    const teacherId = req.user.id;
+
+    const summary = await one(
+      `SELECT
+         (SELECT COALESCE(AVG(t.pct), 0) FROM (
+            SELECT COALESCE(SUM(tr.final_marks), 0) * 100.0 / NULLIF(a.total_marks, 0) AS pct
+            FROM submissions s
+            JOIN assessments a ON a.id = s.assessment_id
+            JOIN answers an ON an.submission_id = s.id
+            LEFT JOIN teacher_reviews tr ON tr.answer_id = an.id
+            WHERE a.teacher_id = $1 AND s.status IN ('Approved','Published')
+            GROUP BY s.id, a.total_marks
+          ) t) AS average_score,
+         (SELECT COALESCE(100.0 * COUNT(*) FILTER (WHERE tr.accepted_ai) / NULLIF(COUNT(*), 0), 0)
+            FROM teacher_reviews tr
+            JOIN answers an ON an.id = tr.answer_id
+            JOIN submissions s ON s.id = an.submission_id
+            JOIN assessments a ON a.id = s.assessment_id
+            WHERE a.teacher_id = $1) AS agreement_rate,
+         (SELECT COALESCE(AVG(tr.final_marks - ae.suggested_marks), 0)
+            FROM teacher_reviews tr
+            JOIN answers an ON an.id = tr.answer_id
+            JOIN submissions s ON s.id = an.submission_id
+            JOIN assessments a ON a.id = s.assessment_id
+            JOIN ai_evaluations ae ON ae.answer_id = an.id
+            WHERE a.teacher_id = $1) AS average_adjustment,
+         (SELECT COALESCE(AVG(ratio) * 100.0, 0) FROM (
+            SELECT (SELECT COUNT(DISTINCT s2.student_id) FROM submissions s2 WHERE s2.assessment_id = a.id)
+                   / NULLIF((SELECT COUNT(*) FROM assessment_enrollments e WHERE e.assessment_id = a.id), 0)::numeric AS ratio
+            FROM assessments a WHERE a.teacher_id = $1
+          ) r) AS completion_rate`,
+      [teacherId]
+    );
+
+    const averageScores = await many(
+      `SELECT a.title AS assessment,
+              COALESCE(AVG(t.pct), 0) AS average,
+              COALESCE(MAX(t.pct), 0) AS highest
+       FROM assessments a
+       LEFT JOIN (
+         SELECT s.assessment_id, s.id AS sid,
+                COALESCE(SUM(tr.final_marks), 0) * 100.0 / NULLIF(a2.total_marks, 0) AS pct
+         FROM submissions s
+         JOIN assessments a2 ON a2.id = s.assessment_id
+         JOIN answers an ON an.submission_id = s.id
+         LEFT JOIN teacher_reviews tr ON tr.answer_id = an.id
+         WHERE s.status IN ('Approved','Published')
+         GROUP BY s.assessment_id, s.id, a2.total_marks
+       ) t ON t.assessment_id = a.id
+       WHERE a.teacher_id = $1
+       GROUP BY a.id, a.title
+       ORDER BY average DESC`,
+      [teacherId]
+    );
+
+    const questionPerformance = await many(
+      `SELECT q.number, q.text, a.title AS assessment,
+              COALESCE(AVG(tr.final_marks * 100.0 / NULLIF(q.max_marks, 0)), 0) AS average
+       FROM questions q
+       JOIN assessments a ON a.id = q.assessment_id
+       LEFT JOIN answers an ON an.question_id = q.id
+       LEFT JOIN teacher_reviews tr ON tr.answer_id = an.id
+       WHERE a.teacher_id = $1
+       GROUP BY q.id, q.number, q.text, a.title
+       ORDER BY average DESC
+       LIMIT 10`,
+      [teacherId]
+    );
+
+    const statusRows = await many(
+      `SELECT s.status, COUNT(*)::int AS value
+       FROM submissions s JOIN assessments a ON a.id = s.assessment_id
+       WHERE a.teacher_id = $1
+       GROUP BY s.status ORDER BY value DESC`,
+      [teacherId]
+    );
+
+    const adjustmentRows = await many(
+      `SELECT (tr.final_marks - ae.suggested_marks) AS delta, COUNT(*)::int AS count
+       FROM teacher_reviews tr
+       JOIN answers an ON an.id = tr.answer_id
+       JOIN submissions s ON s.id = an.submission_id
+       JOIN assessments a ON a.id = s.assessment_id
+       JOIN ai_evaluations ae ON ae.answer_id = an.id
+       WHERE a.teacher_id = $1
+       GROUP BY delta ORDER BY delta`,
+      [teacherId]
+    );
+
+    const completionRows = await many(
+      `SELECT a.title AS assessment,
+              (SELECT COUNT(DISTINCT s.student_id) FROM submissions s WHERE s.assessment_id = a.id)::int AS submitted,
+              (SELECT COUNT(*) FROM assessment_enrollments e WHERE e.assessment_id = a.id)::int AS enrolled
+       FROM assessments a WHERE a.teacher_id = $1
+       ORDER BY a.title`,
+      [teacherId]
+    );
+
+    const conceptRows = await many(
+      `SELECT concept, question, COUNT(*)::int AS count, MAX(total)::int AS total
+       FROM (
+         SELECT unnest(ae.missing_concepts) AS concept,
+                q.text AS question,
+                (SELECT COUNT(*) FROM answers an2
+                   JOIN ai_evaluations ae2 ON ae2.answer_id = an2.id
+                   WHERE an2.question_id = q.id) AS total
+         FROM ai_evaluations ae
+         JOIN answers an ON an.id = ae.answer_id
+         JOIN questions q ON q.id = an.question_id
+         JOIN assessments a ON a.id = q.assessment_id
+         WHERE a.teacher_id = $1
+       ) t
+       GROUP BY concept, question
+       ORDER BY count DESC
+       LIMIT 6`,
+      [teacherId]
+    );
+
+    const fmtDelta = (n) => {
+      const v = Number(n);
+      if (v === 0) return '0';
+      return `${v > 0 ? '+' : '\u2212'}${Math.abs(v)}`;
+    };
+
+    res.json(createSuccess({
+      summary: {
+        averageScore: Math.round(Number(summary.average_score ?? 0) * 10) / 10,
+        agreementRate: Math.round(Number(summary.agreement_rate ?? 0)),
+        averageAdjustment: Math.round(Number(summary.average_adjustment ?? 0) * 100) / 100,
+        completionRate: Math.round(Number(summary.completion_rate ?? 0)),
+      },
+      averageScores: averageScores.map((r) => ({
+        assessment: r.assessment,
+        average: Math.round(Number(r.average ?? 0)),
+        highest: Math.round(Number(r.highest ?? 0)),
+      })),
+      questionPerformance: questionPerformance.map((r) => ({
+        label: `Q${r.number}`,
+        question: r.text,
+        average: Math.round(Number(r.average ?? 0)),
+      })),
+      statusDistribution: statusRows.map((r) => ({ status: r.status, value: Number(r.value) })),
+      adjustments: adjustmentRows.map((r) => ({ delta: fmtDelta(r.delta), count: Number(r.count) })),
+      completion: completionRows.map((r) => ({
+        assessment: r.assessment,
+        submitted: Number(r.submitted),
+        pending: Math.max(0, Number(r.enrolled) - Number(r.submitted)),
+      })),
+      missingConcepts: conceptRows.map((r) => ({
+        concept: r.concept,
+        question: r.question,
+        count: Number(r.count),
+        total: Number(r.total),
+      })),
+    }));
+  } catch (err) {
+    next(err);
+  }
+});
+
 /* ---------- GLOBAL SEARCH ---------- */
 
 router.get('/search', async (req, res, next) => {

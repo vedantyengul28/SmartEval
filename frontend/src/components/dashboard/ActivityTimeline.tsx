@@ -1,4 +1,3 @@
-import React from 'react';
 import { HistoryIcon, InboxIcon, PencilLineIcon, ScanSearchIcon, SendIcon } from 'lucide-react';
 import { useAsync } from '../../hooks/useAsync';
 import { dashboardApi } from '../../services/dashboardApi';

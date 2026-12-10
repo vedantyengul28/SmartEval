@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState, KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardListIcon, CornerDownLeftIcon, FileTextIcon, InboxIcon, LoaderCircleIcon, SearchIcon, SearchXIcon, UserIcon, BoxIcon } from "lucide-react";
+import { ClipboardListIcon, CornerDownLeftIcon, FileTextIcon, InboxIcon, LoaderCircleIcon, SearchIcon, SearchXIcon, UserIcon, type LucideIcon } from "lucide-react";
 import { useDebounce } from "../../hooks/useDebounce";
 import { navFor } from "../../data/navigation";
 import { dashboardApi } from "../../services/dashboardApi";
@@ -14,9 +14,9 @@ interface PaletteItem {
   title: string;
   subtitle?: string;
   href: string;
-  icon: BoxIcon;
+  icon: LucideIcon;
 }
-const categoryIcons: Record<SearchCategory, BoxIcon> = {
+const categoryIcons: Record<SearchCategory, LucideIcon> = {
   Student: UserIcon,
   Assessment: ClipboardListIcon,
   Question: FileTextIcon,

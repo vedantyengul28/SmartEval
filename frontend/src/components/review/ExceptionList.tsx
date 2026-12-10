@@ -1,15 +1,15 @@
-import React from "react";
-import { BadgeAlertIcon, CircleCheckIcon, HashIcon, ImageOffIcon, ScanTextIcon, ServerCrashIcon, UserXIcon, BoxIcon } from "lucide-react";
+import { BadgeAlertIcon, CircleCheckIcon, HashIcon, ImageOffIcon, ListChecksIcon, ScanTextIcon, ServerCrashIcon, UserXIcon, type LucideIcon } from "lucide-react";
 import { ExceptionType, ReviewException } from "../../types/operations";
 import { cn } from "../../utils/cn";
 import { timeAgo } from "../../utils/format";
-export const exceptionIcons: Record<ExceptionType, BoxIcon> = {
+export const exceptionIcons: Record<ExceptionType, LucideIcon> = {
   'Student Identification Failed': UserXIcon,
   'Missing Roll Number': HashIcon,
   'Invalid Student ID': BadgeAlertIcon,
   'Unreadable Handwriting': ScanTextIcon,
   'OCR Failure': ImageOffIcon,
-  'Processing Failure': ServerCrashIcon
+  'Processing Failure': ServerCrashIcon,
+  'Question Mapping Failed': ListChecksIcon
 };
 const severityDot = {
   high: 'bg-danger',

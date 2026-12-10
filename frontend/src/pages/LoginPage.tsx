@@ -1,4 +1,4 @@
-import React, { useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,6 +12,13 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import type { UserRole } from '../types/user';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  teacher: 'Teacher',
+  student: 'Student',
+  staff: 'Non-Teaching Staff',
+  admin: 'Administrator',
+};
 
 interface FormErrors {
   email?: string;
@@ -89,7 +96,7 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             invalid={!!errors.email}
-            placeholder={role === 'teacher' ? 'you@college.edu' : 'roll.number@college.edu'}
+            placeholder={role === 'student' ? 'roll.number@college.edu' : 'you@college.edu'}
             leftIcon={<MailIcon className="h-4 w-4" />} />
           
         </Field>
@@ -131,7 +138,7 @@ export function LoginPage() {
         </label>
 
         <Button type="submit" variant="primary" size="lg" className="w-full" loading={submitting}>
-          Sign in as {role === 'teacher' ? 'Teacher' : 'Student'}
+          Sign in as {ROLE_LABELS[role]}
         </Button>
 
         <div className="rounded-lg border border-dashed border-line-strong px-3 py-2.5 text-[13px] text-ink-muted">

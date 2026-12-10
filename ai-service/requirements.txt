@@ -1,0 +1,14 @@
+fastapi>=0.109
+uvicorn>=0.27
+python-multipart>=0.0.9
+pydantic>=2.5
+torch>=2.1
+transformers>=4.37
+# Required by the TrOCR tokenizer (sentencepiece.bpe.model).
+sentencepiece>=0.1.99
+# torch 2.1.x is built against NumPy 1.x; NumPy 2.x breaks tensor<->ndarray
+# interop ("Failed to initialize NumPy: _ARRAY_API not found"). Keep it <2.
+numpy>=1.24,<2
+pillow>=10.0
+opencv-python-headless>=4.8
+pymupdf>=1.23,<2

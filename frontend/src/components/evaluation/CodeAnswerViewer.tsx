@@ -1,4 +1,3 @@
-import React from 'react';
 import Editor from '@monaco-editor/react';
 import { CircleCheckIcon, CircleXIcon, EyeOffIcon } from 'lucide-react';
 import type { TestResult } from '../../types/evaluation';

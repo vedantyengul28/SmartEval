@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TriangleAlertIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
+import { fetchFileObjectUrl } from '../../services/fileApi';
 import { cn } from '../../utils/cn';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -14,24 +15,97 @@ interface OCRViewerProps {
   confidence?: number;
 }
 
+interface ResolvedPage {
+  url: string;
+  isPdf: boolean;
+}
+
+/** A real URL (mock data / already-resolved blob) is used as-is; anything else is a file id. */
+const DIRECT_URL = /^(https?:|data:|blob:|\/)/i;
+
+/**
+ * Turn the `scanPages` entries into renderable URLs. In real mode each entry is
+ * an uploaded-file id that must be fetched with the auth token; in demo mode it
+ * is already an image URL.
+ */
+function useResolvedPages(pages: string[]): { pages: ResolvedPage[]; loading: boolean; error: string | null; } {
+  const [state, setState] = useState<{ pages: ResolvedPage[]; loading: boolean; error: string | null; }>({
+    pages: [],
+    loading: true,
+    error: null
+  });
+  const key = pages.join('|');
+
+  useEffect(() => {
+    let active = true;
+    const created: string[] = [];
+    setState({ pages: [], loading: true, error: null });
+
+    Promise.all(
+      pages.map(async (entry) => {
+        if (DIRECT_URL.test(entry)) {
+          return { url: entry, isPdf: /\.pdf($|\?)/i.test(entry) };
+        }
+        const { url, mimeType } = await fetchFileObjectUrl(entry);
+        created.push(url);
+        return { url, isPdf: mimeType.includes('pdf') };
+      })
+    ).
+      then((resolved) => {
+        if (active) setState({ pages: resolved, loading: false, error: null });
+        else resolved.forEach((p) => p.url.startsWith('blob:') && URL.revokeObjectURL(p.url));
+      }).
+      catch((err: unknown) => {
+        if (active) {
+          setState({ pages: [], loading: false, error: err instanceof Error ? err.message : 'Could not load the scan.' });
+        }
+      });
+
+    return () => {
+      active = false;
+      created.forEach((url) => URL.revokeObjectURL(url));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return state;
+}
+
 const ZOOMS = [100, 150, 200];
 
 /** Compare the original scanned page with the OCR-extracted text. */
-export function OCRViewer({ pages, ocrText, confidence }: OCRViewerProps) {
+export function OCRViewer({ pages: scanPages, ocrText, confidence }: OCRViewerProps) {
   const [mode, setMode] = useState<ViewMode>('compare');
   const [zoomIndex, setZoomIndex] = useState(0);
   const [page, setPage] = useState(0);
+  const { pages, loading, error } = useResolvedPages(scanPages);
   const lowConfidence = confidence !== undefined && confidence < 0.8;
   const zoom = ZOOMS[zoomIndex];
+  const current = pages[page];
 
   const scan =
   <div className="relative min-h-[320px] overflow-auto rounded-lg border border-line bg-subtle" style={{ maxHeight: 560 }}>
-      <img
-      src={pages[page]}
+      {loading ?
+        <p className="p-4 text-sm text-ink-muted">Loading scan…</p> :
+        error ?
+          <p className="p-4 text-sm text-danger">{error}</p> :
+          !current ?
+            <p className="p-4 text-sm text-ink-muted">No scan is available for this answer.</p> :
+            current.isPdf ?
+              <iframe
+                src={current.url}
+                title={`Scanned answer sheet, page ${page + 1}`}
+                className="block border-0"
+                style={{ width: `${zoom}%`, height: 540 }} /> :
+
+
+              <img
+                src={current.url}
       alt={`Scanned answer sheet, page ${page + 1}`}
       className="block max-w-none origin-top-left"
       style={{ width: `${zoom}%` }} />
-    
+
+      }
     </div>;
 
 
@@ -90,9 +164,9 @@ export function OCRViewer({ pages, ocrText, confidence }: OCRViewerProps) {
         {(mode === 'compare' || mode === 'text') && text}
       </div>
 
-      {pages.length > 1 &&
+      {scanPages.length > 1 &&
       <div className="mt-3 flex items-center justify-center gap-1">
-          {pages.map((_, i) =>
+          {scanPages.map((_, i) =>
         <button
           key={i}
           type="button"
@@ -106,7 +180,7 @@ export function OCRViewer({ pages, ocrText, confidence }: OCRViewerProps) {
         )}
         </div>
       }
-      <p className="mt-2 text-[11px] text-ink-muted">Page {page + 1} of {pages.length} · extracted with TrOCR</p>
+      <p className="mt-2 text-[11px] text-ink-muted">Page {page + 1} of {scanPages.length} · extracted with TrOCR</p>
     </div>);
 
 }

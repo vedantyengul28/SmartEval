@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { AssessmentDraft, QuestionDraft } from '../../../types/assessment';
 import { RubricEditor, rubricTotal } from '../RubricEditor';
 import { QuestionPicker } from './QuestionPicker';

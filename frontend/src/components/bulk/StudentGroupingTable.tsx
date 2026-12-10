@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { UsersIcon } from 'lucide-react';
 import type { BulkStudentGroup } from '../../types/operations';

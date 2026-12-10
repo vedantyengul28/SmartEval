@@ -1,4 +1,3 @@
-import React from 'react';
 import type { AssessmentDraft } from '../../../types/assessment';
 import { Field, Input, Textarea } from '../../ui/Input';
 import type { DraftErrors } from './useAssessmentDraft';

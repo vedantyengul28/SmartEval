@@ -48,8 +48,8 @@ router.get('/', requireRole('teacher'), async (req, res, next) => {
        JOIN users u ON u.id = st.user_id
        JOIN assessments a ON a.id = s.assessment_id
        WHERE a.teacher_id = $1
-         AND (assessmentId = 'All' OR a.id::text = $2 OR $2 = 'All')
-         AND (status = 'All' OR s.status::text = $3 OR $3 = 'All')
+         AND ($2 = 'All' OR a.id::text = $2)
+         AND ($3 = 'All' OR s.status::text = $3)
          AND COALESCE(
            (SELECT MAX(tr.reviewed_at) FROM answers an4
             JOIN teacher_reviews tr ON tr.answer_id = an4.id

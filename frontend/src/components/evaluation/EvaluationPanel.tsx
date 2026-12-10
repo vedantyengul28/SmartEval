@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { CircleXIcon, HourglassIcon, InboxIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { evaluationApi } from '../../services/evaluationApi';
@@ -11,10 +11,11 @@ import type { EvaluationReviewState } from './useEvaluationReview';
 interface EvaluationPanelProps {
   detail: EvaluationDetail;
   review: EvaluationReviewState;
+  onReload?: () => void;
 }
 
 /** Right-hand column: AI suggestion (or its absence) followed by the teacher decision. */
-export function EvaluationPanel({ detail, review }: EvaluationPanelProps) {
+export function EvaluationPanel({ detail, review, onReload }: EvaluationPanelProps) {
   const [retrying, setRetrying] = useState(false);
   const { evaluation, submission } = detail;
 
@@ -22,9 +23,10 @@ export function EvaluationPanel({ detail, review }: EvaluationPanelProps) {
     setRetrying(true);
     try {
       await evaluationApi.reEvaluate(submission.id);
-      toast.success('Queued for AI evaluation', { description: 'This usually takes under a minute. You can grade manually meanwhile.' });
+      toast.success('AI suggestion generated', { description: 'Review the suggested marks and feedback below.' });
+      onReload?.();
     } catch (err) {
-      toast.error('Could not queue evaluation', { description: err instanceof Error ? err.message : undefined });
+      toast.error('Could not run AI evaluation', { description: err instanceof Error ? err.message : undefined });
     } finally {
       setRetrying(false);
     }

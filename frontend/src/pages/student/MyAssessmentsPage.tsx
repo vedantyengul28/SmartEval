@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ClipboardListIcon } from 'lucide-react';
 import { StudentAssessmentCard } from '../../components/student/StudentAssessmentCard';
 import { EmptyState } from '../../components/ui/EmptyState';

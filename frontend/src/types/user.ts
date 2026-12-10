@@ -1,4 +1,7 @@
-export type UserRole = 'teacher' | 'student';
+export type UserRole = 'teacher' | 'student' | 'staff' | 'admin';
+
+/** Roles a self-service visitor may pick at sign-in. Admin is provisioned internally. */
+export const SELF_SERVICE_ROLES: UserRole[] = ['teacher', 'student', 'staff'];
 
 export interface User {
   id: string;

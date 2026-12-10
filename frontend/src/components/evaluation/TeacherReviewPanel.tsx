@@ -1,4 +1,3 @@
-import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleCheckIcon, PencilIcon, ScanSearchIcon, ShieldCheckIcon, UserCheckIcon } from 'lucide-react';
 import type { AIEvaluation } from '../../types/evaluation';

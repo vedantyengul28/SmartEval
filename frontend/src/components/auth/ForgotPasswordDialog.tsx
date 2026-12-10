@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { MailIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from '../../services/authApi';

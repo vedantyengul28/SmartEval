@@ -1,9 +1,23 @@
 |-- ai_services
+|-- ai-service
+    |-- .env
+    |-- .env.example
+    |-- app
+        |-- __init__.py
+        |-- code_eval.py
+        |-- config.py
+        |-- feedback.py
+        |-- main.py
+        |-- models.py
+        |-- ocr.py
+        |-- schemas.py
+        |-- semantic.py
+    |-- requirements.txt
+    |-- run.py
 |-- backend
     |-- .env
     |-- .env.example
     |-- .gitignore
-    |-- package-lock.json
     |-- package.json
     |-- src
         |-- app.js
@@ -17,10 +31,14 @@
             |-- validate.js
         |-- migrations
             |-- 001_init_schema.sql
+            |-- 002_bulk_processing.sql
         |-- routes
             |-- assessment.js
             |-- auth.js
+            |-- bulk.js
             |-- dashboard.js
+            |-- evaluation.js
+            |-- question.js
             |-- result.js
             |-- student.js
             |-- submission.js
@@ -29,15 +47,36 @@
             |-- reset.js
             |-- seed.js
         |-- server.js
+        |-- services
+            |-- aiRunner.js
+            |-- aiService.js
+            |-- bulkProcessor.js
         |-- utils
+            |-- evaluationView.js
+            |-- questionView.js
             |-- response.js
+    |-- tests
+        |-- ai.test.js
+        |-- api.test.js
+        |-- backend.test.js
+        |-- fixtures
+            |-- rollnumber.png
+        |-- regression.test.js
+        |-- unit.test.js
+        |-- workflow.test.js
     |-- uploads
+        |-- 8a35ee4f5f53493bb9471cc7.png
+        |-- bulk
+            |-- 450e11af-fb2c-4564-98b3-42ac316dd744.png
+            |-- 784957a7-e66d-492e-9949-3b9ba229fec2.png
+    |-- uploads0
+        |-- bulk
+            |-- 9790a574-df8e-4c7f-9f11-667652d86d07.png
 |-- frontend
     |-- .env
     |-- .eslintrc.cjs
     |-- .gitignore
     |-- index.html
-    |-- package-lock.json
     |-- package.json
     |-- postcss.config.js
     |-- public

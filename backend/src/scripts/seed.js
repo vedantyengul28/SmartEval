@@ -26,6 +26,10 @@ async function seed() {
     await db.query("DELETE FROM rubric_scores WHERE TRUE");
     await db.query("DELETE FROM ai_evaluations WHERE TRUE");
     await db.query("DELETE FROM teacher_reviews WHERE TRUE");
+    await db.query("DELETE FROM bulk_pages WHERE TRUE");
+    await db.query("DELETE FROM bulk_exceptions WHERE TRUE");
+    await db.query("DELETE FROM bulk_job_files WHERE TRUE");
+    await db.query("DELETE FROM bulk_jobs WHERE TRUE");
     await db.query("DELETE FROM uploaded_files WHERE TRUE");
     await db.query("DELETE FROM answer_drafts WHERE TRUE");
     await db.query("DELETE FROM answers WHERE TRUE");
@@ -56,6 +60,37 @@ async function seed() {
        VALUES ($1, 'Prof. Anil Deshpande', 'anil.deshpande@smarteval.edu', $2, 'teacher', 'Assistant Professor', 'Computer Engineering')`,
       [reviewer2Id, pwd('demo1234')]
     );
+
+    // Non-teaching staff (bulk answer-sheet upload / processing) and the
+    // institution admin. Staff can never approve marks or publish results —
+    // that is enforced by the backend role guards, not by the seed.
+    const staffId = uuidv4();
+    await db.query(
+      `INSERT INTO users (id, name, email, password_hash, role, title, department)
+       VALUES ($1, 'Sunil Kadam', 'sunil.kadam@smarteval.edu', $2, 'staff', 'Examination Clerk', 'Examination Cell')`,
+      [staffId, pwd('demo1234')]
+    );
+    const adminId = uuidv4();
+    await db.query(
+      `INSERT INTO users (id, name, email, password_hash, role, title, department)
+       VALUES ($1, 'Registrar Office', 'admin@smarteval.edu', $2, 'admin', 'System Administrator', 'Administration')`,
+      [adminId, pwd('demo1234')]
+    );
+
+    /* ------------------ subjects (admin catalogue) ------------------ */
+    await db.query('DELETE FROM subjects WHERE TRUE');
+    for (const [name, code, dept] of [
+      ['Database Management Systems', 'CS-301', 'Computer Engineering'],
+      ['Operating Systems', 'CS-302', 'Computer Engineering'],
+      ['Object Oriented Programming', 'CS-303', 'Computer Engineering'],
+      ['Data Structures', 'CS-304', 'Computer Engineering'],
+      ['Computer Networks', 'CS-305', 'Computer Engineering'],
+      ['Software Engineering', 'CS-306', 'Computer Engineering'],
+      ['Theory of Computation', 'CS-307', 'Computer Engineering'],
+      ['Compiler Design', 'CS-308', 'Computer Engineering'],
+    ]) {
+      await db.query('INSERT INTO subjects (name, code, department) VALUES ($1, $2, $3)', [name, code, dept]);
+    }
 
     const studentRecords = [
       { id: 'st1', name: 'Aarav Shah', roll: '220101', email: 'aarav.shah@smarteval.edu' },
@@ -110,7 +145,8 @@ async function seed() {
         duration: 90, marks: 40, status: 'Draft', updatedAgo: 6 * HOUR, dueAhead: 14, qCount: 5 },
       { id: 'a6', title: 'Software Engineering Case Study', subject: 'Software Engineering',
         desc: 'Requirement analysis and UML modelling for a delivery platform.',
-        duration: 120, marks: 20, status: 'Processing', updatedAgo: 25, dueAgo: 3 * DAY, qCount: 1 },
+        duration: 120, marks: 20, status: 'Processing', updatedAgo: 25, dueAgo: 3 * DAY, qCount: 1, mode: 'offline'
+      },
       { id: 'a7', title: 'Theory of Computation Unit Test', subject: 'Theory of Computation',
         desc: 'Finite automata, regular expressions and pumping lemma.',
         duration: 45, marks: 20, status: 'Published', updatedAgo: 6 * DAY, dueAgo: 12 * DAY, qCount: 4 },
@@ -124,9 +160,9 @@ async function seed() {
       const id = uuidv4();
       assessmentIds[d.id] = id;
       await db.query(
-        `INSERT INTO assessments (id, teacher_id, title, subject, description, duration_minutes, total_marks, status, due_date, updated_at, start_time)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::assessment_status, $9, $10, $11)`,
-        [id, teacherId, d.title, d.subject, d.desc, d.duration, d.marks, d.status, due, ago(d.updatedAgo), d.dueAhead ? ahead(d.dueAhead - 1) : ago(10 * DAY)]
+        `INSERT INTO assessments (id, teacher_id, title, subject, description, duration_minutes, total_marks, status, mode, due_date, updated_at, start_time)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::assessment_status, $9, $10, $11, $12)`,
+        [id, teacherId, d.title, d.subject, d.desc, d.duration, d.marks, d.status, d.mode ?? 'online', due, ago(d.updatedAgo), d.dueAhead ? ahead(d.dueAhead - 1) : ago(10 * DAY)]
       );
       for (const sid of Object.values(studentMap)) {
         await db.query(
@@ -521,8 +557,10 @@ async function seed() {
     }
 
     console.log('[seed] Done. Demo accounts:');
-    console.log('  Student login: sneha.desai@smarteval.edu / demo1234');
-    console.log('  Teacher login: pppatil@sgmail.com / demo1234');
+    console.log('  Student login:  sneha.desai@smarteval.edu / demo1234');
+    console.log('  Teacher login:  pppatil@sgmail.com / demo1234');
+    console.log('  Staff login:    sunil.kadam@smarteval.edu / demo1234');
+    console.log('  Admin login:    admin@smarteval.edu / demo1234');
     console.log('  All 12 student accounts use password "demo1234"');
   });
 }

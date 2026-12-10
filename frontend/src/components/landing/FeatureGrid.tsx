@@ -1,4 +1,3 @@
-import React from 'react';
 import { features } from '../../data/landingContent';
 
 export function FeatureGrid() {

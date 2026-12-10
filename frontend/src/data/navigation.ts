@@ -1,5 +1,6 @@
 import {
   AwardIcon,
+  BookOpenIcon,
   ChartColumnIcon,
   ClipboardListIcon,
   InboxIcon,
@@ -11,8 +12,10 @@ import {
   SendIcon,
   SettingsIcon,
   TriangleAlertIcon,
+  UploadIcon,
   UserIcon,
   UsersIcon,
+  ShieldCheckIcon,
   type LucideIcon } from
 'lucide-react';
 import type { UserRole } from '../types/user';
@@ -75,17 +78,49 @@ export const studentNav: NavSection[] = [
 }];
 
 
+/** Non-teaching staff scan + upload answer sheets and resolve exceptions. */
+export const staffNav: NavSection[] = [
+  {
+    label: 'Answer Sheets',
+    items: [
+      { label: 'Processing Dashboard', to: '/staff/dashboard', icon: LayoutDashboardIcon },
+      { label: 'Upload Sheets', to: '/staff/upload', icon: UploadIcon },
+      { label: 'Upload History', to: '/staff/history', icon: LayersIcon }]
+
+  },
+  {
+    label: 'Exceptions',
+    items: [{ label: 'Manual Corrections', to: '/staff/exceptions', icon: TriangleAlertIcon }]
+  }];
+
+
+/** Administrators manage accounts, subjects and the platform overview. */
+export const adminNav: NavSection[] = [
+  {
+    label: 'Administration',
+    items: [
+      { label: 'Overview', to: '/admin/dashboard', icon: ShieldCheckIcon },
+      { label: 'Users', to: '/admin/users', icon: UsersIcon },
+      { label: 'Subjects', to: '/admin/subjects', icon: BookOpenIcon }]
+
+  }];
+
+
 const detailTitles: {prefix: string;title: string;}[] = [
 { prefix: '/teacher/assessments/create', title: 'Create Assessment' },
 { prefix: '/teacher/assessments/', title: 'Assessment Detail' },
 { prefix: '/teacher/questions/', title: 'Question Detail' },
 { prefix: '/teacher/evaluations/', title: 'Evaluation Workspace' },
 { prefix: '/student/assessment/', title: 'Answer Submission' },
-{ prefix: '/student/results/', title: 'Result Detail' }];
+  { prefix: '/student/results/', title: 'Result Detail' },
+  { prefix: '/staff/jobs/', title: 'Answer Sheet Grouping' }];
 
 
 export function navFor(role: UserRole): NavSection[] {
-  return role === 'teacher' ? teacherNav : studentNav;
+  if (role === 'teacher') return teacherNav;
+  if (role === 'student') return studentNav;
+  if (role === 'staff') return staffNav;
+  return adminNav;
 }
 
 export function resolvePageTitle(pathname: string, role: UserRole): string {

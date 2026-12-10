@@ -1,4 +1,3 @@
-import React from 'react';
 import { CircleCheckIcon, GaugeIcon, PercentIcon, ScaleIcon } from 'lucide-react';
 import {
   AdjustmentChart,
@@ -35,6 +34,7 @@ export function AnalyticsPage() {
 
   const lowest = [...data.averageScores].sort((a, b) => a.average - b.average)[0];
   const weakestQuestion = [...data.questionPerformance].sort((a, b) => a.average - b.average)[0];
+  const mostPending = [...data.completion].sort((a, b) => b.pending - a.pending)[0];
 
   return (
     <>
@@ -48,13 +48,13 @@ export function AnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Average score by assessment" description={`${lowest.assessment} has the lowest class average at ${lowest.average}%.`}>
+        <Panel title="Average score by assessment" description={lowest ? `${lowest.assessment} has the lowest class average at ${lowest.average}%.` : 'No graded submissions yet.'}>
           <AverageScoreChart data={data.averageScores} />
         </Panel>
         <Panel title="AI vs teacher adjustments" description={`${data.summary.agreementRate}% of AI suggestions were approved unchanged; changes lean slightly downward.`}>
           <AdjustmentChart data={data.adjustments} />
         </Panel>
-        <Panel title="Question-wise performance" description={`${weakestQuestion.label} (${weakestQuestion.question}) is the weakest question — consider revisiting it in class.`}>
+        <Panel title="Question-wise performance" description={weakestQuestion ? `${weakestQuestion.label} (${weakestQuestion.question}) is the weakest question — consider revisiting it in class.` : 'No question-level scores yet.'}>
           <QuestionPerformanceChart data={data.questionPerformance} />
         </Panel>
         <Panel title="Common missing concepts" description="Concepts the AI most often marked as missing across submissions.">
@@ -63,7 +63,7 @@ export function AnalyticsPage() {
         <Panel title="Evaluation status" description="Where every evaluated answer currently stands.">
           <StatusDonut data={data.statusDistribution} />
         </Panel>
-        <Panel title="Submission completion" description="Java Programming Assessment still has 33 students yet to submit.">
+        <Panel title="Submission completion" description={mostPending && mostPending.pending > 0 ? `${mostPending.assessment} still has ${mostPending.pending} students yet to submit.` : 'Every assigned student has submitted.'}>
           <CompletionChart data={data.completion} />
         </Panel>
       </div>

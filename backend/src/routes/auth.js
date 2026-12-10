@@ -36,9 +36,8 @@ function emailKey(email) {
 /** POST /api/auth/register */
 router.post('/register', strictLimiter, validate(schemas.auth.register), async (req, res, next) => {
   try {
-    const { name, email, password, rollNo, program, division } = req.body;
+    const { name, email, password, role, rollNo, program, division } = req.body;
     const normalizedEmail = emailKey(email);
-    const role = 'student';
 
     const existing = await one('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
     if (existing) return next(createError('An account with this email already exists.', 'DUPLICATE'));
@@ -72,9 +71,11 @@ router.post('/register', strictLimiter, validate(schemas.auth.register), async (
       await db.query(
         `INSERT INTO notifications (user_id, audience, title, description, type, href)
          VALUES ($1, $2::user_role, $3, $4, 'success'::notification_type, NULL)`,
-        [user.id, role, 'Welcome to SmartEval', role === 'student'
-          ? 'Your student account is ready. Submit assessments and track evaluation progress here.'
-          : 'Your teacher account is ready. Create assessments and start evaluating.']
+        [user.id, role, 'Welcome to SmartEval', {
+          student: 'Your student account is ready. Submit assessments and track evaluation progress here.',
+          staff: 'Your non-teaching staff account is ready. Upload and process scanned answer sheets here.',
+          teacher: 'Your teacher account is ready. Create assessments and start evaluating.',
+        }[role] ?? 'Your SmartEval account is ready.']
       );
 
       return { user, extra };

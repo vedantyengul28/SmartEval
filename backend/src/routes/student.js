@@ -264,7 +264,7 @@ router.get('/me/submissions', async (req, res, next) => {
          an.language,
          an.ocr_text,
          an.ocr_confidence,
-         (SELECT ARRAY(SELECT f.stored_path FROM uploaded_files f WHERE f.answer_id = an.id)) AS scan_pages,
+         (SELECT ARRAY(SELECT f.id FROM uploaded_files f WHERE f.answer_id = an.id)) AS scan_pages,
          (SELECT ae.suggested_marks FROM ai_evaluations ae WHERE ae.answer_id = an.id) AS ai_score,
          (SELECT tr.final_marks FROM teacher_reviews tr WHERE tr.answer_id = an.id) AS final_score,
          (SELECT ae.confidence FROM ai_evaluations ae WHERE ae.answer_id = an.id) AS confidence
@@ -272,8 +272,8 @@ router.get('/me/submissions', async (req, res, next) => {
        JOIN answers an ON an.submission_id = s.id
        JOIN assessments a ON a.id = s.assessment_id
        JOIN questions q ON q.id = an.question_id
-       JOIN users u ON u.id = req.user.id
        JOIN students st ON st.id = s.student_id
+       JOIN users u ON u.id = st.user_id
        WHERE s.student_id = $1
        ORDER BY s.submitted_at DESC`,
       [req.student.id]

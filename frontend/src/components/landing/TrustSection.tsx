@@ -1,4 +1,3 @@
-import React from 'react';
 import { trustPrinciples } from '../../data/landingContent';
 
 export function TrustSection() {

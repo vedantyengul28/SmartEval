@@ -1,4 +1,3 @@
-import React from 'react';
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
 import type { QuestionDraft } from '../../../types/assessment';
 import { cn } from '../../../utils/cn';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams } from 'react-router-dom';
 import { ShieldCheckIcon } from 'lucide-react';
 import { ResultQuestionCard } from '../../components/student/ResultQuestionCard';

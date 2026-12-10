@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckIcon } from 'lucide-react';
 import { cn } from '../../../utils/cn';
 import { ProgressBar } from '../../ui/ProgressBar';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckIcon } from 'lucide-react';
 import type { StudentAssessmentStatus } from '../../types/assessment';
 import { cn } from '../../utils/cn';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { CheckIcon, LoaderCircleIcon } from 'lucide-react';
 import type { BulkStage, StageStatus } from '../../types/operations';

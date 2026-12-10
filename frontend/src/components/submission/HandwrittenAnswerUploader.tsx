@@ -1,4 +1,3 @@
-import React from 'react';
 import { CircleCheckIcon } from 'lucide-react';
 import { submissionApi } from '../../services/submissionApi';
 import { FileUploader } from '../ui/FileUploader';

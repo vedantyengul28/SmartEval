@@ -1,9 +1,22 @@
-import { assessments, questions } from '../data/mockData';
-import type { Assessment, AssessmentDraft, AssessmentFilters, Question } from '../types/assessment';
+import { assessments, questions, students } from '../data/mockData';
+import type { Assessment, AssessmentDraft, AssessmentFilters, EnrolledStudent, Question } from '../types/assessment';
 import { apiClient, request } from './apiClient';
 
 function progressOf(a: Assessment) {
   return a.submissions === 0 ? 0 : a.evaluated / a.submissions;
+}
+
+/** In-memory enrollment store used only in demo mode. */
+const mockEnrollments = new Map<string, Set<string>>();
+
+function mockEnrolled(assessmentId: string): EnrolledStudent[] {
+  const ids = mockEnrollments.get(assessmentId) ?? new Set<string>();
+  return students.
+    filter((s) => ids.has(s.id)).
+    map((s) => ({
+      id: s.id, name: s.name, rollNo: s.rollNo, email: s.email,
+      division: s.division, program: s.program, submitted: false
+    }));
 }
 
 /** /assessments — CRUD for teacher assessments. */
@@ -91,5 +104,42 @@ export const assessmentApi = {
     },
     () => apiClient.post(`/assessments/${id}/publish`),
     700
+    ),
+
+  /** Students assigned to an assessment (drives the teacher assignment view). */
+  enrollments: (id: string) =>
+    request<EnrolledStudent[]>(
+      () => mockEnrolled(id),
+      () => apiClient.get(`/assessments/${id}/enrollments`)
+    ),
+
+  /** Assign one or more students to an assessment. */
+  enroll: (id: string, studentIds: string[]) =>
+    request<{ enrolled: number; }>(
+      () => {
+        const set = mockEnrollments.get(id) ?? new Set<string>();
+        let enrolled = 0;
+        for (const sid of studentIds) {
+          if (!set.has(sid)) { set.add(sid); enrolled += 1; }
+        }
+        mockEnrollments.set(id, set);
+        const found = assessments.find((a) => a.id === id);
+        if (found) found.students = mockEnrolled(id).length;
+        return { enrolled };
+      },
+      () => apiClient.post(`/assessments/${id}/enroll`, { studentIds }),
+      500
+    ),
+
+  /** Remove a student from an assessment. */
+  unenroll: (id: string, studentId: string) =>
+    request<null>(
+      () => {
+        mockEnrollments.get(id)?.delete(studentId);
+        const found = assessments.find((a) => a.id === id);
+        if (found) found.students = mockEnrolled(id).length;
+        return null;
+      },
+      () => apiClient.delete(`/assessments/${id}/enroll/${studentId}`)
   )
 };

@@ -1,14 +1,16 @@
 import { Router } from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import multer from 'multer';
-import { v4 as uuidv4 } from 'uuid';
 import { env } from '../config/env.js';
 import { many, one, tx } from '../config/db.js';
 import { authenticate, loadStudent, requireRole } from '../middleware/auth.js';
 import { validate, schemas } from '../middleware/validate.js';
 import { mediumLimiter } from '../middleware/rateLimit.js';
 import { createError, createSuccess } from '../utils/response.js';
+import { listTeacherAnswers, loadEvaluationDetail } from '../utils/evaluationView.js';
+import { runOcrForAnswer } from '../services/aiRunner.js';
 
 const router = Router();
 
@@ -23,11 +25,31 @@ const ALLOWED_MIME = new Set([
 ]);
 const ALLOWED_EXT = new Set(['.pdf', '.png', '.jpg', '.jpeg']);
 
+const MIME_BY_EXT = {
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+};
+
+/**
+ * A scanned sheet is uploaded before the student submits, but
+ * `uploaded_files.answer_id` is NOT NULL and the answer row does not exist yet.
+ * So the file is staged on disk under a name derived from the student and the
+ * original file name; submission re-derives the same name to attach the file
+ * to the freshly created answer.
+ */
+function stagedFileName(studentId, originalName) {
+  const ext = path.extname(originalName || '').toLowerCase();
+  const key = crypto.createHash('sha1').update(`${studentId}:${originalName}`).digest('hex').slice(0, 24);
+  return `${key}${ext}`;
+}
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase();
-    cb(null, `${Date.now()}-${uuidv4()}${ext}`);
+  filename: (req, file, cb) => {
+    const studentId = req.student?.id ?? req.user?.id ?? 'anon';
+    cb(null, stagedFileName(studentId, file.originalname));
   },
 });
 
@@ -44,6 +66,30 @@ const upload = multer({
 });
 
 router.use(authenticate, mediumLimiter);
+
+/* ---------- TEACHER SUBMISSION EXPLORER ---------- */
+
+/** GET /api/submissions — every answer submitted to this teacher's assessments */
+router.get('/', requireRole('teacher'), async (req, res, next) => {
+  try {
+    const { search, status, assessmentId, type, studentId } = req.query;
+    const rows = await listTeacherAnswers(req.user.id, { search, status, assessmentId, type, studentId });
+    res.json(createSuccess(rows));
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** GET /api/submissions/:id — evaluation workspace payload for one answer */
+router.get('/:id', requireRole('teacher'), async (req, res, next) => {
+  try {
+    const detail = await loadEvaluationDetail(req.params.id, req.user.id);
+    if (!detail) return next(createError('This submission could not be found.', 'NOT_FOUND'));
+    res.json(createSuccess(detail));
+  } catch (err) {
+    next(err);
+  }
+});
 
 /* ---------- DRAFT ---------- */
 
@@ -188,21 +234,24 @@ router.post('/:assessmentId/submit', requireRole('student'), loadStudent, valida
         );
 
         if (a.fileName) {
-          const file = await db.one(
-            `SELECT id, stored_name, stored_path, mime_type, size_bytes, original_name
-             FROM uploaded_files uf
-             JOIN answers an ON an.id = uf.answer_id
-             JOIN submissions s ON s.id = an.submission_id
-             WHERE s.assessment_id = $1 AND s.student_id = $2 AND uf.original_name = $3
-             LIMIT 1`,
-            [assessmentId, req.student.id, a.fileName]
-          ).catch(() => null);
-          if (file) {
+          const storedName = stagedFileName(req.student.id, a.fileName);
+          const ext = path.extname(storedName);
+          const stagedPath = path.join(UPLOAD_DIR, storedName);
+          const stat = ALLOWED_EXT.has(ext)
+            ? await fs.promises.stat(stagedPath).catch(() => null)
+            : null;
+          if (stat) {
             await db.query(
               `INSERT INTO uploaded_files (answer_id, original_name, stored_name, stored_path, mime_type, size_bytes)
-               VALUES ($1, $2, $3, $4, $5, $6)
-               ON CONFLICT DO NOTHING`,
-              [answer.id, file.original_name, file.stored_name, file.stored_path, file.mime_type, file.size_bytes]
+               VALUES ($1, $2, $3, $4, $5, $6)`,
+              [
+                answer.id,
+                a.fileName,
+                storedName,
+                stagedPath,
+                MIME_BY_EXT[ext] ?? 'application/octet-stream',
+                stat.size,
+              ]
             );
           }
         }
@@ -226,6 +275,25 @@ router.post('/:assessmentId/submit', requireRole('student'), loadStudent, valida
       return submission;
     });
 
+    // Best-effort OCR for any scanned sheets (never blocks or fails the submit).
+    if (process.env.AI_AUTO_OCR !== 'false') {
+      many(
+        `SELECT an.id, f.stored_path, f.original_name
+         FROM answers an
+         JOIN uploaded_files f ON f.answer_id = an.id
+         WHERE an.submission_id = $1`,
+        [result.id]
+      )
+        .then((files) =>
+          Promise.all(
+            files.map((f) =>
+              runOcrForAnswer(f.id, f.stored_path, f.original_name).catch(() => { })
+            )
+          )
+        )
+        .catch(() => { });
+    }
+
     res.status(201).json(createSuccess({ submittedAt: result.submitted_at.toISOString() }, 'Submission received.'));
   } catch (err) {
     next(err);
@@ -247,29 +315,20 @@ router.post('/upload', requireRole('student'), loadStudent, (req, res, next) => 
       if (!req.file) return next(createError('No file was uploaded.', 'VALIDATION_ERROR'));
       const { originalname, filename, path: storedPath, mimetype, size } = req.file;
 
-      const pending = await one(
-        `SELECT a.id AS answer_id
-         FROM answer_drafts d
-         JOIN answers a ON a.submission_id IN (
-           SELECT id FROM submissions WHERE assessment_id = d.assessment_id AND student_id = d.student_id
-         )
-         WHERE d.student_id = $1 AND d.file_name = $2
-         LIMIT 1`,
-        [req.student.id, originalname]
+      // Staged on disk only: the answer does not exist until the student submits,
+      // at which point the file is attached to the correct answer.
+      res.json(
+        createSuccess(
+          {
+            fileName: originalname,
+            storedName: filename,
+            url: storedPath,
+            mimeType: mimetype,
+            sizeBytes: size,
+          },
+          'File uploaded.'
+        )
       );
-      const answerId = pending?.answer_id ?? null;
-
-      const saved = await tx(async (db) => {
-        const row = await db.one(
-          `INSERT INTO uploaded_files (answer_id, original_name, stored_name, stored_path, mime_type, size_bytes)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           RETURNING id, original_name AS "fileName", stored_path AS "url", mime_type AS "mimeType", size_bytes AS "sizeBytes"`,
-          [answerId, originalname, filename, storedPath, mimetype, size]
-        );
-        return row;
-      });
-
-      res.json(createSuccess(saved, 'File uploaded.'));
     } catch (e) {
       next(e);
     }

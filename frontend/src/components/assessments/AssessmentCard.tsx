@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import type { Assessment } from '../../types/assessment';
 import { timeAgo, toPercent } from '../../utils/format';

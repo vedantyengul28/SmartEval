@@ -45,13 +45,122 @@ export interface BulkJobSummary {
   status: 'Completed' | 'Processing' | 'Failed';
 }
 
+/* ------------------------------------------- bulk processing (offline mode) */
+
+export type BulkPageStatus = 'Pending' | 'Processing' | 'Completed' | 'Needs Review' | 'Failed';
+
+/** One rasterised scanned page with its OCR transcript and student match. */
+export interface BulkPage {
+  id: string;
+  fileId: string;
+  fileName: string;
+  pageNumber: number;
+  ocrText: string;
+  /** 0–1 model confidence for the page transcript. */
+  ocrConfidence: number;
+  detectedRollNo: string | null;
+  status: BulkPageStatus;
+  matchedStudentId: string | null;
+  studentName: string | null;
+  rollNo: string | null;
+  submissionId: string | null;
+  groupKey: string | null;
+  /** The question this page was linked to during question-mapping, if any. */
+  questionId: string | null;
+  error: string | null;
+  /** Backend streaming route for the page image (auth required). */
+  imageUrl: string;
+}
+
+export interface BulkJobFile {
+  id: string;
+  fileName: string;
+  status: string;
+  pageCount: number;
+  groupCount: number;
+  retryCount: number;
+  fileUrl: string;
+  error: string | null;
+}
+
+/** Full job detail: files, pages and aggregate counters. */
+export interface BulkJobDetail {
+  id: string;
+  fileName: string;
+  assessmentId: string | null;
+  assessmentTitle: string;
+  status: string;
+  ocrStatus: string;
+  uploadedAt: string;
+  totalPages: number;
+  processedPages: number;
+  studentsIdentified: number;
+  needsReview: number;
+  failedPages: number;
+  files: BulkJobFile[];
+  pages: BulkPage[];
+}
+
+export interface BulkMetrics {
+  totalFiles: number;
+  totalPages: number;
+  pagesGrouped: number;
+  groupedSheets: number;
+  studentsIdentified: number;
+  pending: number;
+  failed: number;
+  missingRolls: number;
+  unidentified: number;
+  manualCorrections: number;
+}
+
+export interface BulkOverviewJob {
+  id: string;
+  fileName: string;
+  assessmentTitle: string;
+  status: string;
+  ocrStatus: string;
+  totalPages: number;
+  processedPages: number;
+  studentsIdentified: number;
+  needsReview: number;
+  failedPages: number;
+  uploadedAt: string;
+}
+
+export interface BulkOverview {
+  metrics: BulkMetrics;
+  jobs: BulkOverviewJob[];
+}
+
+export interface BulkAssessmentOption {
+  id: string;
+  title: string;
+  subject: string;
+  mode: 'online' | 'offline';
+  status: string;
+  totalMarks: number;
+  questionCount: number;
+}
+
+/** Class-roster entry staff may map an answer sheet to. */
+export interface BulkStudentOption {
+  id: string;
+  rollNo: string;
+  name: string;
+  email: string;
+  division: string;
+  program: string;
+}
+
 export type ExceptionType =
 'Student Identification Failed' |
 'Missing Roll Number' |
 'Invalid Student ID' |
 'Unreadable Handwriting' |
 'OCR Failure' |
-'Processing Failure';
+  'Processing Failure' |
+  'Question Mapping Failed';
 
 export interface ReviewException {
   id: string;

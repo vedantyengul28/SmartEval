@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { CheckIcon, CopyIcon, InfoIcon, ScanSearchIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import type { AIEvaluation } from '../../types/evaluation';

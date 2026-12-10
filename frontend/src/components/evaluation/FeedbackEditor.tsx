@@ -1,4 +1,3 @@
-import React from 'react';
 import { CornerDownLeftIcon } from 'lucide-react';
 import { Textarea } from '../ui/Input';
 

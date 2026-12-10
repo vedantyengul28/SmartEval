@@ -75,12 +75,32 @@ export interface TeacherReview {
   acceptedAI: boolean;
 }
 
+export interface EvaluationPage {
+  id: string;
+  pageNumber: number;
+  questionId: string | null;
+  ocrText: string;
+  ocrConfidence: number;
+  status: string;
+  fileName: string;
+}
+
+export interface AssessmentQuestionRef {
+  id: string;
+  number: number;
+  text: string;
+}
+
 export interface EvaluationDetail {
   submission: Submission;
   question: Question;
   evaluation: AIEvaluation | null;
   review: TeacherReview | null;
   queue: {position: number;total: number;prevId: string | null;nextId: string | null;};
+  /** Scanned pages of an offline answer sheet (empty for online answers). */
+  pages?: EvaluationPage[];
+  /** Every question of the assessment, for correcting the page→question mapping. */
+  assessmentQuestions?: AssessmentQuestionRef[];
 }
 
 export interface ReviewPayload {
